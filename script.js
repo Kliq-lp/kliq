@@ -1,4 +1,4 @@
-window.__kliqVersion=15;
+window.__kliqVersion=16;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -21,7 +21,7 @@ $('#modelGrid').innerHTML=MODELS.map(m=>{
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=15" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=16" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
@@ -150,25 +150,25 @@ function niche(){return NICHES.find(n=>n.id===state.niche)}
 /* So 10 imagens IA no total, compartilhadas por grupo de nicho.
    A galeria/cards reutilizam a mesma foto com recortes diferentes (CSS). */
 const AI_BY_NICHE={estetica:'estetica',dentista:'estetica',advogado:'advogado',fotografo:'fotografo',petshop:'petshop',barbearia:'barbearia',psicologo:'psicologo',arquiteto:'arquiteto',personal:'personal',restaurante:'restaurante',loja:'loja',outro:'loja'};
-function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=15`}
+function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=16`}
 /* ---------- prototipo real de cada ramo (v13) ----------
    Ao escolher o ramo, a previa mostra AQUELE modelo que a Kliq ja fez,
    embutido na moldura (iframe do publicado, rolavel). A faixa por cima
    mostra nome/cores/fonte escolhidos; "Sua base" volta pra previa
    personalizada (mini), que e o que vai no ZIP. */
 const PROTOTYPES={
-  estetica:{slug:'estetica',name:'Studio Bella Pele',names:['Studio Bella Pele'],city:'Campinas'},
-  advogado:{slug:'advogado',name:'Almeida Advocacia',names:['Almeida Advocacia','Almeida'],city:'Campinas'},
+  estetica:{slug:'estetica',name:'Studio Bella Pele',names:['Studio Bella Pele'],city:'São Paulo'},
+  advogado:{slug:'advogado',name:'Almeida Advocacia',names:['Almeida Advocacia','Almeida'],city:'São Paulo'},
   fotografo:{slug:'fotografo',name:'Rafael Almeida Fotografia',names:['Rafael Almeida Fotografia','Rafael Almeida'],city:'Campinas'},
   petshop:{slug:'petshop',name:'Patas & Cia Pet Spa',names:['Patas & Cia Pet Spa & Clínica','Patas & Cia Pet Spa','Patas & Cia'],city:'Campinas'},
   barbearia:{slug:'barbearia',name:'Navalha de Ouro',names:['Barbearia Navalha de Ouro','Navalha de Ouro'],city:'Campinas'},
-  dentista:{slug:'dentista',name:'Clínica Sorriso Vivo',names:['Clínica Sorriso Vivo','Sorriso Vivo'],city:'Campinas'},
-  psicologo:{slug:'psicologo',name:'Dra. Marina Costa',names:['Dra. Marina Costa','Marina Costa'],city:'Campinas'},
-  arquiteto:{slug:'arquiteto',name:'Ateliê Prisma',names:['Ateliê Prisma','Prisma'],city:'Campinas'},
-  personal:{slug:'personal-trainer',name:'Forja Fitness',names:['Forja Fitness'],city:'Campinas'},
+  dentista:{slug:'dentista',name:'Clínica Sorriso Vivo',names:['Clínica Sorriso Vivo','Sorriso Vivo'],city:'São Paulo'},
+  psicologo:{slug:'psicologo',name:'Dra. Marina Costa',names:['Dra. Marina Costa','Marina Costa'],city:'São Paulo'},
+  arquiteto:{slug:'arquiteto',name:'Ateliê Prisma',names:['Ateliê Prisma','Prisma'],city:'São Paulo'},
+  personal:{slug:'personal-trainer',name:'Forja Fitness',names:['Forja Fitness'],city:'São Paulo'},
   restaurante:{slug:'aster-grove-cafe',name:'Aster Grove Café',names:['Aster Grove Café','Aster Grove'],city:'Portland'},
-  loja:{slug:'modelos',name:'Modelos ao vivo da Kliq',names:[],city:null},
-  outro:{slug:'modelos',name:'Modelos ao vivo da Kliq',names:[],city:null},
+  loja:{slug:'modelos',name:'Modelos ao vivo da Kliq',names:['KLIQ','Kliq'],city:null},
+  outro:{slug:'modelos',name:'Modelos ao vivo da Kliq',names:['KLIQ','Kliq'],city:null},
 };
 function protoFor(){const pr=PROTOTYPES[state.niche];if(!pr)return null;return {...pr,url:'https://kliq-lp.github.io/'+pr.slug+'/'}}
 let previewView='base'; /* 'proto' = modelo real | 'base' = sua base personalizada */
@@ -192,7 +192,7 @@ function updateProtoBand(){
    nome/cidade/WhatsApp nos textos e links. Sem barra de rolagem
    visivel (a rolagem continua por toque/roda). Se a injecao falhar
    (origem diferente), cai no comportamento anterior com a faixa. */
-let protoInjected=false, protoSnapshot=null;
+let protoInjected=false, protoSnapshot=null, protoFrameLoadedUrl='';
 function hexRgb(hex){const h=hex.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
 function mixHex(a,b,t){const A=hexRgb(a),B=hexRgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 function shade(hex,t){return mixHex(hex,'#000000',t)}
@@ -261,7 +261,9 @@ function snapshotProto(doc,pr){
     if(/wa\.me\/|tel:/.test(href))links.push({a,original:href});
   });
   const imgs=[...doc.querySelectorAll('img')].map(img=>{
-    const src=img.getAttribute('src')||'';
+    let src=img.getAttribute('data-kliq-original')||img.getAttribute('src')||'';
+    if(src.startsWith('blob:'))src='';
+    if(src&&!img.getAttribute('data-kliq-original'))img.setAttribute('data-kliq-original',src);
     const base=src.split('/').pop().toLowerCase();
     let slot=null;
     if(/^(hero|capa|ambiente|story|banner)/.test(base))slot='capa';
@@ -271,11 +273,22 @@ function snapshotProto(doc,pr){
       slot=/galeria|portfolio|trabalhos|antes|depois/i.test(ctx)?'galeria':'servicos';
     }
     return {img,src,slot};
-  }).filter(x=>x.src&&!/logo|favicon|icone|icon/i.test(x.src));
+  }).filter(x=>x.src&&!/(^|[-_/])(logo|favicon|icone|icon)([-_.]|$)/i.test(x.src));
   const videos=[...doc.querySelectorAll('video')].map(v=>({v,poster:v.getAttribute('poster')||''}));
+  const bgs=[];
+  doc.querySelectorAll('section,div,header,figure,a').forEach(el=>{
+    try{
+      const bg=doc.defaultView.getComputedStyle(el).backgroundImage||'';
+      const m=bg.match(/url\(["']?([^"')]+\.(?:jpg|jpeg|png|webp))["']?\)/i);
+      if(m&&!/(^|[-_/])(logo|favicon)([-_.]|$)/i.test(m[1])){
+        const ctx=((el.closest('[id]')||{}).id||'')+' '+(el.className||'');
+        bgs.push({el,original:el.style.backgroundImage,slot:/hero|capa|banner|topo/i.test(ctx)?'capa':'galeria'});
+      }
+    }catch(e){}
+  });
   const h1=doc.querySelector('.hero h1,h1');
   const lead=doc.querySelector('.hero .lead,.hero .subtitulo,.hero p,.lead');
-  return {url:protoLoadedUrl,title:doc.title,texts,links,imgs,videos,
+  return {url:protoLoadedUrl,doc,title:doc.title,texts,links,imgs,videos,bgs,
     h1:h1?{el:h1,html:h1.innerHTML}:null,lead:lead?{el:lead,html:lead.innerHTML}:null};
 }
 function applyProtoLive(){
@@ -284,8 +297,17 @@ function applyProtoLive(){
   let doc;
   try{doc=frame.contentDocument}catch(e){doc=null}
   if(!doc||!doc.head||!doc.body||doc.URL==='about:blank'){protoInjected=false;return}
+  /* v16: so injeta com o modelo TOTALMENTE carregado. Antes, mexer em
+     cor/clima/foto durante o carregamento tirava um "retrato" incompleto
+     da pagina (sem imagens/titulo) e foto/frase nunca entravam.
+     As escolhas feitas antes do load entram no apply do onload. */
+  if(protoFrameLoadedUrl!==protoLoadedUrl||doc.readyState!=='complete'){protoInjected=false;return}
   try{
-    if(!protoSnapshot||protoSnapshot.url!==protoLoadedUrl)protoSnapshot=snapshotProto(doc,pr);
+    const imgCount=doc.querySelectorAll('img').length;
+    if(!protoSnapshot||protoSnapshot.url!==protoLoadedUrl||protoSnapshot.doc!==doc
+       ||protoSnapshot.imgs.length!==[...doc.querySelectorAll('img')].filter(i=>{const src=i.getAttribute('src')||'';return src&&!/(^|[-_/])(logo|favicon|icone|icon)([-_.]|$)/i.test(src)}).length
+       ||(!protoSnapshot.h1&&doc.querySelector('h1')))
+      protoSnapshot=snapshotProto(doc,pr);
     let style=doc.getElementById('kliq-live');
     if(!style){style=doc.createElement('style');style.id='kliq-live';doc.head.appendChild(style)}
     style.textContent=protoCss();
@@ -330,6 +352,11 @@ function applyProtoLive(){
       item.img.style.objectFit='cover';
     }
     if(pools.capa[0])for(const {v} of protoSnapshot.videos)v.poster=pools.capa[0].url;
+    for(const item of (protoSnapshot.bgs||[])){
+      const pool=item.slot==='capa'?pools.capa:(pools.galeria.length?pools.galeria:pools.servicos);
+      item.el.style.backgroundImage=pool.length?`url("${pool[0].url}")`:item.original;
+      if(pool.length){item.el.style.backgroundSize='cover';item.el.style.backgroundPosition='center';}
+    }
     /* CLIMA muda as frases do modelo */
     const mc=moodCopy();
     if(protoSnapshot.h1){
@@ -363,20 +390,26 @@ function setPreviewView(view){
   if(note)note.textContent=previewView==='proto'
     ?'Este é o modelo que a Kliq já fez pro seu ramo — role dentro da telinha pra ver tudo. Suas cores, fonte e dados mudam nele ao vivo.'
     :'Prévia da sua base com suas cores, fonte e fotos. A versão final parte do modelo real do ramo e é ajustada com você.';
-  if(previewView==='proto')updateProtoBand();
+  if(previewView==='proto'){updateProtoBand();applyProtoLive();}
 }
+/* rede de seguranca v16: reaplica a cada 1,5s enquanto o modelo real
+   esta visivel (idempotente) — garante foto/cor/clima/fonte/dados
+   mesmo se algo do modelo reverter a injecao. */
+setInterval(()=>{if(previewView==='proto')applyProtoLive()},1500);
 function loadPrototype(){
   const pr=protoFor();if(!pr)return;
   const sw=$('#protoSwitch');if(sw)sw.hidden=false;
   const open=$('#protoOpen');if(open)open.href=pr.url;
   const frame=$('#protoFrame');
   if(frame&&protoLoadedUrl!==pr.url){
-    protoLoadedUrl=pr.url;protoSnapshot=null;protoInjected=false;
+    protoLoadedUrl=pr.url;protoSnapshot=null;protoInjected=false;protoFrameLoadedUrl='';
     const token=++protoLoadToken;
     const loading=$('#protoLoading'),fallback=$('#protoFallback');
     if(loading)loading.hidden=false;
     if(fallback)fallback.hidden=true;
-    frame.onload=()=>{if(token!==protoLoadToken)return;if(loading)loading.hidden=true;applyProtoLive();};
+    frame.onload=()=>{if(token!==protoLoadToken)return;if(loading)loading.hidden=true;protoFrameLoadedUrl=pr.url;applyProtoLive();
+      setTimeout(()=>{if(token===protoLoadToken)applyProtoLive()},700);
+      setTimeout(()=>{if(token===protoLoadToken)applyProtoLive()},2000);};
     frame.src=pr.url;
     setTimeout(()=>{if(token!==protoLoadToken)return;
       if(loading&&!loading.hidden){loading.hidden=true;if(fallback)fallback.hidden=false;}

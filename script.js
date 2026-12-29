@@ -1,4 +1,4 @@
-window.__kliqVersion=12;
+window.__kliqVersion=13;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -21,7 +21,7 @@ $('#modelGrid').innerHTML=MODELS.map(m=>{
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=12" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=13" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
@@ -119,7 +119,82 @@ function niche(){return NICHES.find(n=>n.id===state.niche)}
 /* So 10 imagens IA no total, compartilhadas por grupo de nicho.
    A galeria/cards reutilizam a mesma foto com recortes diferentes (CSS). */
 const AI_BY_NICHE={estetica:'estetica',dentista:'estetica',advogado:'advogado',fotografo:'fotografo',petshop:'petshop',barbearia:'barbearia',psicologo:'psicologo',arquiteto:'arquiteto',personal:'personal',restaurante:'restaurante',loja:'loja',outro:'loja'};
-function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=12`}
+function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=13`}
+/* ---------- prototipo real de cada ramo (v13) ----------
+   Ao escolher o ramo, a previa mostra AQUELE modelo que a Kliq ja fez,
+   embutido na moldura (iframe do publicado, rolavel). A faixa por cima
+   mostra nome/cores/fonte escolhidos; "Sua base" volta pra previa
+   personalizada (mini), que e o que vai no ZIP. */
+const PROTOTYPES={
+  estetica:{slug:'estetica',name:'Studio Bella Pele'},
+  advogado:{slug:'advogado',name:'Almeida Advocacia'},
+  fotografo:{slug:'fotografo',name:'Rafael Almeida Fotografia'},
+  petshop:{slug:'petshop',name:'Patas & Cia Pet Spa'},
+  barbearia:{slug:'barbearia',name:'Navalha de Ouro'},
+  dentista:{slug:'dentista',name:'Clínica Sorriso Vivo'},
+  psicologo:{slug:'psicologo',name:'Dra. Marina Costa'},
+  arquiteto:{slug:'arquiteto',name:'Ateliê Prisma'},
+  personal:{slug:'personal-trainer',name:'Forja Fitness'},
+  restaurante:{slug:'aster-grove-cafe',name:'Aster Grove Café'},
+  loja:{slug:'modelos',name:'Modelos ao vivo da Kliq'},
+  outro:{slug:'modelos',name:'Modelos ao vivo da Kliq'},
+};
+function protoFor(){const pr=PROTOTYPES[state.niche];if(!pr)return null;return {...pr,url:'https://kliq-lp.github.io/'+pr.slug+'/'}}
+let previewView='base'; /* 'proto' = modelo real | 'base' = sua base personalizada */
+let protoLoadedUrl='',protoLoadToken=0;
+function updateProtoBand(){
+  const pr=protoFor();if(!pr)return;
+  const name=$('#fName').value.trim();
+  $('#protoBandName').textContent=name||'Seu Negócio';
+  $('#protoBandName').style.fontFamily=state.font.family;
+  const dots=$$('#protoSwatches i');
+  [state.palette.main,state.palette.accent,state.palette.bg].forEach((c,i)=>{if(dots[i])dots[i].style.background=c});
+  $('#protoBand').style.setProperty('--pb-main',state.palette.main);
+  $('#protoBand').style.setProperty('--pb-accent',state.palette.accent);
+  $('#protoBandSub').textContent='Suas cores ('+state.palette.label+') e fonte ('+state.font.label+') entram na versão final';
+  $('#protoBandTag').textContent='✨ Este é o modelo base do seu ramo · '+pr.name;
+}
+function setPreviewView(view){
+  const pr=protoFor();
+  previewView=(view==='proto'&&pr)?'proto':'base';
+  const layer=$('#protoLayer'),mini=$('#miniSite');
+  const stage=$('#previewStage');if(stage)stage.classList.toggle('view-proto',previewView==='proto');
+  if(layer)layer.hidden=previewView!=='proto';
+  if(mini)mini.style.visibility=previewView==='proto'?'hidden':'';
+  const br=$('#protoBtnReal'),bb=$('#protoBtnBase');
+  if(br)br.classList.toggle('active',previewView==='proto');
+  if(bb)bb.classList.toggle('active',previewView==='base');
+  const label=$('#previewLabel');
+  if(label)label.textContent=previewView==='proto'?'✨ Modelo real do seu ramo':'👀 Sua base, do seu jeito';
+  const note=$('#previewNote');
+  if(note)note.textContent=previewView==='proto'
+    ?'Este é o modelo que a Kliq já fez pro seu ramo — role dentro da telinha pra ver tudo. Suas escolhas (cores, fonte, fotos) são aplicadas na versão final.'
+    :'Prévia da sua base com suas cores, fonte e fotos. A versão final parte do modelo real do ramo e é ajustada com você.';
+  if(previewView==='proto')updateProtoBand();
+}
+function loadPrototype(){
+  const pr=protoFor();if(!pr)return;
+  const sw=$('#protoSwitch');if(sw)sw.hidden=false;
+  const open=$('#protoOpen');if(open)open.href=pr.url;
+  const frame=$('#protoFrame');
+  if(frame&&protoLoadedUrl!==pr.url){
+    protoLoadedUrl=pr.url;
+    const token=++protoLoadToken;
+    const loading=$('#protoLoading'),fallback=$('#protoFallback');
+    if(loading)loading.hidden=false;
+    if(fallback)fallback.hidden=true;
+    frame.onload=()=>{if(token!==protoLoadToken)return;if(loading)loading.hidden=true;};
+    frame.src=pr.url;
+    setTimeout(()=>{if(token!==protoLoadToken)return;
+      if(loading&&!loading.hidden){loading.hidden=true;if(fallback)fallback.hidden=false;}
+    },9000);
+  }
+  setPreviewView('proto');
+}
+const protoBtnReal=$('#protoBtnReal'),protoBtnBase=$('#protoBtnBase');
+if(protoBtnReal)protoBtnReal.onclick=()=>setPreviewView('proto');
+if(protoBtnBase)protoBtnBase.onclick=()=>setPreviewView('base');
+
 function photosIn(slot){return state.photos.filter(p=>p.slot===slot)}
 function photoFileNames(){
   // nome do arquivo de cada foto conforme o lugar escolhido
@@ -163,12 +238,12 @@ function updatePreview(){
   $('#miniSections').innerHTML=SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>`<span>${s.label}</span>`).join('');
   const p=state.palette, mini=$('#miniSite');
   mini.style.setProperty('--p-bg',p.bg);mini.style.setProperty('--p-main',p.main);
-  mini.style.setProperty('--p-accent',p.accent);mini.style.setProperty('--p-text',p.text);mini.style.setProperty('--p-font',state.font.family);updatePreviewImages();
+  mini.style.setProperty('--p-accent',p.accent);mini.style.setProperty('--p-text',p.text);mini.style.setProperty('--p-font',state.font.family);updatePreviewImages();if(previewView==='proto')updateProtoBand();
 }
 $$('#nicheOptions .opt').forEach(b=>b.onclick=()=>{
   state.niche=b.dataset.niche;
   $$('#nicheOptions .opt').forEach(x=>x.classList.toggle('selected',x===b));
-  $('#builderError').textContent='';updatePreview();
+  $('#builderError').textContent='';updatePreview();loadPrototype();
 });
 function luminance(hex){const c=hex.replace('#','');const r=parseInt(c.substr(0,2),16)/255,g=parseInt(c.substr(2,2),16)/255,b=parseInt(c.substr(4,2),16)/255;return .2126*r+.7152*g+.0722*b}
 function syncColorInputs(){
@@ -247,6 +322,7 @@ function buildMessage(){
    '- Nome: '+$('#fSender').value.trim(),
    '- Negocio: '+$('#fName').value.trim(),
    '- Ramo: '+(n?n.label:'-'),
+   '- Modelo base do ramo: '+(protoFor()?protoFor().name+' ('+protoFor().url+')':'-'),
    '- Cidade: '+$('#fCity').value.trim(),
    '- Meu WhatsApp: '+$('#fWhats').value.trim(),
    '- Cores: '+state.palette.label+' (principal '+state.palette.main+', destaque '+state.palette.accent+', fundo '+state.palette.bg+') / clima '+state.mood.toLowerCase(),
@@ -265,6 +341,7 @@ function renderSummary(){
    'Cidade: '+$('#fCity').value.trim()+' | WhatsApp: '+$('#fWhats').value.trim()+'\n'+
    'Cores: '+state.palette.label+' '+state.palette.main+' / '+state.palette.accent+' / '+state.palette.bg+' · '+state.mood+'\n'+
    'Tipografia: '+state.font.label+'\n'+
+   'Modelo base: '+(protoFor()?protoFor().name:'-')+'\n'+
    'Secoes: '+SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>s.label).join(', ')+'\n'+
    'Imagens: '+imageOriginLine();
 }
@@ -796,6 +873,7 @@ DADOS DO PEDIDO
 - Quem pediu: ${site.sender||'—'}
 - Seções: ${secs}
 - Tipografia: ${state.font.label}
+- Modelo base do ramo: ${protoFor()?protoFor().name+' — '+protoFor().url:'—'}
 - Fotos por lugar: ${imageOriginLine()}
 ${site.extra?'\nO QUE O CLIENTE QUER A MAIS:\n'+site.extra+'\n':''}
 COMO PUBLICAR (GitHub Pages)
@@ -934,7 +1012,7 @@ $('#btnSendWhats').onclick=()=>withZip(async({blob,fileName,files})=>{
   setSendStatus('Nao consegui enviar automatico. Salvei o arquivo de envio ('+fileName+') e abri o WhatsApp da Kliq: toque no clipe de anexo, escolha esse arquivo e envie.');
   window.open('https://wa.me/5519989552362?text='+encodeURIComponent(buildMessage()),'_blank');
 });
-window.__kliqBuilder={state,buildClientZip,generateClientSite,imageList};
+window.__kliqBuilder={state,buildClientZip,generateClientSite,imageList,protoFor,setPreviewView,get previewView(){return previewView}};
 
 
 

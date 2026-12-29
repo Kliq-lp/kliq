@@ -5,10 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kliq — Sites que transformam visitas em agendamentos</title>
 <meta name="description" content="A Kliq cria landing pages premium para clínicas, advogados, fotógrafos e negócios locais. Monte o seu site aqui e receba um protótipo personalizado.">
-<link rel="icon" href="favicon.svg">
+<link rel="icon" href="favicon.svg?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<style id="kliq-critical">
+/* CSS crítico embutido: mesmo se um CSS antigo vier do cache, a página nova nunca quebra */
+.preview-head{display:grid;gap:12px;justify-items:center;margin-bottom:18px}
+.preview-tools{display:flex;gap:6px;background:#F3E3D3;border-radius:999px;padding:5px;flex-wrap:wrap;justify-content:center}
+.pv-btn{border:0;background:transparent;font-family:Sora,system-ui,sans-serif;font-weight:700;font-size:.88rem;color:#2B1A12;padding:9px 16px;border-radius:999px;cursor:pointer}
+.pv-btn.active{background:#2B1A12;color:#FFF6EC}
+.pv-full{background:#F26B2A;color:#fff}
+.preview-stage{position:relative}
+.pv-close{display:none;position:absolute;top:16px;right:16px;z-index:20;border:0;background:#F26B2A;color:#fff;font-weight:800;padding:12px 20px;border-radius:999px;cursor:pointer}
+.preview-stage.is-full .pv-close{display:block}
+.browser-bar{display:none;align-items:center;gap:12px;background:#241509;color:#FFF6EC;padding:10px 14px;border-radius:16px 16px 0 0;font-size:.8rem}
+.mode-pc .browser-bar{display:flex}
+.mode-pc .phone-notch{display:none}
+.url-pill{flex:1;background:rgba(255,246,236,.12);border-radius:99px;padding:6px 14px;text-align:center;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-nav{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.mini-links{display:none;gap:18px;font-size:.82rem;font-weight:600}
+.mode-pc .mini-links{display:flex}
+.mode-pc .mini-burger{display:none}
+.mini-foot{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1.5px solid rgba(127,127,127,.25);font-size:.78rem}
+.thumb{position:relative;overflow:hidden}
+.thumb img{width:100%;display:block}
+.thumb-label{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 14px;background:linear-gradient(180deg,transparent,rgba(18,10,5,.82));color:#fff}
+</style>
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -51,7 +74,7 @@
     </div>
   </div>
   <div class="hero-media reveal">
-    <img src="hero.webp" alt="Site premium em notebook e celular" fetchpriority="high">
+    <img src="hero.webp?v=4" alt="Site premium em notebook e celular" fetchpriority="high">
     <div class="float-card fc1">💬 Novo agendamento<small>pelo WhatsApp, direto do site</small></div>
     <div class="float-card fc2">⭐⭐⭐⭐⭐<small>“Ficou muito bonito”</small></div>
   </div>
@@ -311,6 +334,20 @@
 <a class="wa-float" href="https://wa.me/5519989552362?text=Ol%C3%A1!%20Quero%20um%20site%20pra%20meu%20neg%C3%B3cio." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
   <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.4.7 4.7 2 6.7L4.6 27l5.6-1.4c1.7 1 3.7 1.5 5.8 1.5 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.7c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.8 1 1-3.7-.2-.4a9.7 9.7 0 0 1-1.6-5.2C6.4 9.4 10.7 5.1 16 5.1s9.6 4.3 9.6 9.6-4.3 10-9.6 10zm5.3-7.2c-.3-.1-1.7-.8-2-1-.3-.1-.5-.1-.7.2l-1 1.2c-.2.2-.3.2-.6.1a7.9 7.9 0 0 1-3.9-3.4c-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.3 5.2 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.1-1.4 0-.2-.2-.2-.5-.4z"/></svg>
 </a>
-<script src="script.js"></script>
+<script>
+/* Anti-cache: se CSS/JS antigos vierem do cache, recarrega UMA vez com versão nova */
+window.__kliqExpected=4;
+window.addEventListener('load',function(){
+  setTimeout(function(){
+    var cssV=getComputedStyle(document.documentElement).getPropertyValue('--kliq-v').trim();
+    var ok=(window.__kliqVersion===window.__kliqExpected)&&(cssV==='4');
+    if(!ok&&!sessionStorage.getItem('kliq-v4-reload')){
+      sessionStorage.setItem('kliq-v4-reload','1');
+      var u=new URL(location.href);u.searchParams.set('v','4-'+Date.now());location.replace(u.toString());
+    }
+  },350);
+});
+</script>
+<script src="script.js?v=4"></script>
 </body>
 </html>

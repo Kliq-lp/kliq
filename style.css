@@ -1,4 +1,4 @@
-:root{--kliq-v:7;--brown:#2B1A12;--brown2:#3A2418;--orange:#F26B2A;--orange2:#FF7A33;--cream:#FFF6EC;--gold:#E8B25C;--wa:#25D366;--ink:#2B1A12}
+:root{--kliq-v:8;--brown:#2B1A12;--brown2:#3A2418;--orange:#F26B2A;--orange2:#FF7A33;--cream:#FFF6EC;--gold:#E8B25C;--wa:#25D366;--ink:#2B1A12}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Inter,system-ui,sans-serif;background:var(--brown);color:var(--cream);overflow-x:hidden;line-height:1.55}
@@ -562,3 +562,41 @@ body.builder-in-view .wa-float{opacity:0;pointer-events:none;transform:translate
   .mini-gallery img:only-child{grid-column:1/-1;height:64px}
 }
 @media(max-width:920px){.builder{padding-bottom:92px}.builder-nav{bottom:10px}}
+
+/* ===== v8: celular simples como a primeira versao =====
+   Formulario primeiro, opcoes sempre visiveis; previa pequena em fluxo
+   normal EMBAIXO (sem sticky cobrindo nada). */
+@media(max-width:920px){
+  .builder{display:flex;flex-direction:column;padding:18px 14px 22px;gap:22px}
+  .builder-form{order:1}
+  .preview-wrap{order:2;position:static;top:auto;z-index:auto;max-height:none;overflow:visible;
+    background:transparent;border:0;box-shadow:none;padding:0;border-radius:0}
+  .preview-label{display:block;margin-bottom:10px}
+  .preview-note{display:block}
+  .preview-head{margin-bottom:12px}
+  .preview-tools{width:100%;display:flex;flex-wrap:wrap;gap:6px;padding:5px}
+  .pv-btn{min-height:44px;padding:10px 14px;font-size:.85rem;flex:1}
+  .pv-toggle{display:block}
+  .preview-stage{height:auto;overflow:visible;display:block}
+  .preview-wrap.is-collapsed{max-height:none}
+  .preview-wrap.is-collapsed .preview-stage{display:none}
+  .mode-phone .device-frame{width:min(300px,88vw);margin:0 auto;padding:9px;border-radius:42px}
+  .mode-phone .device-screen{height:auto;border-radius:34px}
+  .mode-phone .phone-notch{width:84px;height:20px;top:8px}
+  .mode-phone .mini{height:460px;max-height:460px;overflow-y:auto;padding:44px 17px 28px}
+  .mode-pc .device-frame{width:100%}
+  .mode-pc .device-screen{height:auto}
+  .mode-pc .mini{height:380px;max-height:380px;overflow-y:auto;padding:16px}
+  .mini h4{font-size:1.45rem}
+  .mini-hero-wrap .mini-hero,.mini-hero{height:130px}
+  .builder-nav{position:static;width:auto;margin-left:0;background:transparent;backdrop-filter:none;
+    padding:0;border:0;box-shadow:none}
+  .builder-nav .btn{flex:1;min-height:54px}
+  .send-row{position:static;background:transparent;backdrop-filter:none;padding:0;border:0;box-shadow:none}
+  .bstep{scroll-margin-top:84px}
+  .preview-stage.is-full{position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+    padding:54px 12px 14px;overflow:auto}
+  .preview-stage.is-full.mode-phone .device-frame{width:min(390px,94vw)}
+  .preview-stage.is-full .mini{height:auto;max-height:calc(100dvh - 130px)}
+}
+.send-status{white-space:pre-line}

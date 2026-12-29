@@ -1,4 +1,4 @@
-window.__kliqVersion=7;
+window.__kliqVersion=8;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -758,24 +758,79 @@ async function withZip(fn){
   catch(err){console.error(err);setSendStatus('Algo deu errado ao preparar o envio. Tente de novo.')}
   finally{zipBusy=false}
 }
+/* ---------- envio garantido: upload do ZIP + link na mensagem ----------
+   O navigator.share de arquivo nao entrega em todo aparelho. Caminho
+   garantido: sobe o ZIP pra um servico temporario (CORS liberado) e
+   coloca o LINK de download na mensagem do WhatsApp pro Carlos baixar.
+   Cliente nao ve botao de download; o link vai so na mensagem. */
+async function uploadZip(blob,fileName){
+  const tries=[
+    async()=>{ // tmpfiles.org - CORS *, link de download na pagina
+      const fd=new FormData();fd.append('file',blob,fileName);
+      const r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:fd});
+      if(!r.ok)throw new Error('tmpfiles '+r.status);
+      const j=await r.json();
+      if(!j||!j.data||!j.data.url)throw new Error('tmpfiles sem url');
+      return j.data.url;
+    },
+    async()=>{ // litterbox (temporario, 72h) - link direto
+      const fd=new FormData();
+      fd.append('reqtype','fileupload');fd.append('time','72h');
+      fd.append('fileToUpload',blob,fileName);
+      const r=await fetch('https://litterbox.catbox.moe/resources/internals/api.php',{method:'POST',body:fd});
+      if(!r.ok)throw new Error('litterbox '+r.status);
+      const t=(await r.text()).trim();
+      if(!/^https?:\/\//.test(t))throw new Error('litterbox sem url');
+      return t;
+    },
+    async()=>{ // catbox - link direto
+      const fd=new FormData();
+      fd.append('reqtype','fileupload');
+      fd.append('fileToUpload',blob,fileName);
+      const r=await fetch('https://catbox.moe/user/api.php',{method:'POST',body:fd});
+      if(!r.ok)throw new Error('catbox '+r.status);
+      const t=(await r.text()).trim();
+      if(!/^https?:\/\//.test(t))throw new Error('catbox sem url');
+      return t;
+    },
+  ];
+  let lastErr;
+  for(const t of tries){
+    try{
+      const url=await Promise.race([t(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),45000))]);
+      if(url)return url;
+    }catch(e){lastErr=e;console.warn('upload falhou, tentando outro servico',e)}
+  }
+  throw lastErr||new Error('upload falhou');
+}
 $('#btnSendWhats').onclick=()=>withZip(async({blob,fileName,files})=>{
   const file=new File([blob],fileName,{type:'application/zip'});
-  const text=buildMessage();
+  let link=null;
+  setSendStatus('Enviando o arquivo com a base e suas imagens... nao feche a pagina.');
+  try{ link=await uploadZip(blob,fileName); }catch(e){ console.error(e); }
+  if(link){
+    const text=buildMessage()+
+      '\n\nBAIXAR O ZIP DA BASE (HTML, CSS, JS e imagens):\n'+link+
+      '\n(arquivo temporario: baixe logo, Carlos)';
+    setSendStatus('Arquivo enviado! Abrindo o WhatsApp da Kliq com a mensagem e o link do ZIP. E so tocar em enviar.');
+    window.open('https://wa.me/5519989552362?text='+encodeURIComponent(text),'_blank');
+    return;
+  }
+  // Upload falhou (sem internet/servico fora): tenta compartilhar o arquivo.
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    setSendStatus('Abrindo o compartilhamento: escolha WhatsApp, depois o contato da Kliq, e toque em enviar. O arquivo vai junto.');
+    setSendStatus('O envio automatico falhou. Abrindo o compartilhamento: escolha WhatsApp, depois o contato da Kliq, e toque em enviar. O arquivo vai junto.');
     try{
-      await navigator.share({files:[file],title:'Base do meu site - Kliq',text});
-      setSendStatus('Pronto! Se voce escolheu o WhatsApp da Kliq e tocou em enviar, a base e suas imagens ja foram. A Kliq finaliza e te mostra o prototipo.');
+      await navigator.share({files:[file],title:'Base do meu site - Kliq',text:buildMessage()});
+      setSendStatus('Pronto! Se voce escolheu o WhatsApp da Kliq e tocou em enviar, a base e suas imagens ja foram.');
       return;
     }catch(err){
-      if(err&&err.name==='AbortError'){setSendStatus('Envio cancelado. Quando quiser, toque no botao verde de novo e escolha WhatsApp > Kliq > enviar.');return}
+      if(err&&err.name==='AbortError'){setSendStatus('Envio cancelado. Toque no botao verde de novo pra tentar.');return}
     }
   }
-  // Sem compartilhamento de arquivo neste aparelho/navegador:
-  // o arquivo e salvo so para ser anexado na conversa (nao e um download do site pronto).
+  // Ultimo recurso: salva o arquivo de envio pra anexar pelo clipe.
   downloadBlob(blob,fileName);
-  setSendStatus('Seu aparelho nao compartilha arquivo direto. Salvei o arquivo de envio ('+fileName+') e abri o WhatsApp da Kliq: toque no clipe de anexo, escolha esse arquivo e envie. Ele contem a base e suas imagens.');
-  window.open('https://wa.me/5519989552362?text='+encodeURIComponent(text),'_blank');
+  setSendStatus('Nao consegui enviar automatico. Salvei o arquivo de envio ('+fileName+') e abri o WhatsApp da Kliq: toque no clipe de anexo, escolha esse arquivo e envie.');
+  window.open('https://wa.me/5519989552362?text='+encodeURIComponent(buildMessage()),'_blank');
 });
 window.__kliqBuilder={state,buildClientZip,generateClientSite,imageList};
 
@@ -813,7 +868,7 @@ if(previewStage){
   if(pvToggle&&previewWrap){
     pvToggle.onclick=()=>{
       const collapsed=previewWrap.classList.toggle('is-collapsed');
-      pvToggle.textContent=collapsed?'Expandir':'Recolher';
+      pvToggle.textContent=collapsed?'Ver prévia':'Esconder prévia';
       pvToggle.setAttribute('aria-expanded',collapsed?'false':'true');
     };
   }

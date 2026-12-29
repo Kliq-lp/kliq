@@ -1,4 +1,4 @@
-:root{--kliq-v:6;--brown:#2B1A12;--brown2:#3A2418;--orange:#F26B2A;--orange2:#FF7A33;--cream:#FFF6EC;--gold:#E8B25C;--wa:#25D366;--ink:#2B1A12}
+:root{--kliq-v:7;--brown:#2B1A12;--brown2:#3A2418;--orange:#F26B2A;--orange2:#FF7A33;--cream:#FFF6EC;--gold:#E8B25C;--wa:#25D366;--ink:#2B1A12}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Inter,system-ui,sans-serif;background:var(--brown);color:var(--cream);overflow-x:hidden;line-height:1.55}
@@ -483,3 +483,82 @@ body.menu-open,body.preview-full-open{overflow:hidden}
 .mode-pc .mini-gallery{grid-template-columns:repeat(3,1fr)}
 .mode-pc .mini-gallery img{height:78px}
 @media(max-width:920px){.mode-pc .laptop-base{height:16px}.mode-pc .mini-gallery img{height:52px}}
+
+/* ===== v7: celular de verdade — previa compacta que nao cobre as opcoes ===== */
+.pv-toggle{display:none}
+body.builder-in-view .wa-float{opacity:0;pointer-events:none;transform:translateY(14px)}
+.wa-float{transition:opacity .25s,transform .25s}
+@media(max-width:920px){
+  .builder{padding:14px 12px;gap:16px}
+  .preview-wrap{top:54px;padding:8px;border-radius:18px;max-height:38dvh;overflow:hidden}
+  .preview-head{margin-bottom:6px}
+  .preview-tools{width:100%;display:grid;grid-template-columns:1fr 1fr 1.15fr 1fr;gap:4px;padding:4px}
+  .pv-btn{min-height:40px;padding:8px 4px;font-size:.76rem;white-space:nowrap}
+  .pv-toggle{display:block;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #E8C9A8}
+  .preview-stage{height:min(27dvh,228px);display:grid;place-items:start center;overflow:hidden}
+  .mode-phone .device-frame{width:min(196px,58vw);padding:7px;border-radius:34px}
+  .mode-phone .device-screen{border-radius:28px;height:min(27dvh,228px)}
+  .mode-phone .phone-notch{width:68px;height:17px;top:6px;padding-right:8px}
+  .mode-phone .notch-cam{width:8px;height:8px}
+  .mode-phone .side-btn{width:3px}
+  .mode-phone .sb-vol1{left:-3px;top:74px;height:24px}
+  .mode-phone .sb-vol2{left:-3px;top:104px;height:24px}
+  .mode-phone .sb-power{right:-3px;top:86px;height:38px}
+  .mode-phone .home-bar{width:72px;height:4px;bottom:5px}
+  .mode-pc .device-frame{width:100%}
+  .mode-pc .device-screen{height:min(27dvh,228px);padding:14px 6px 6px}
+  .mode-pc .laptop-base{height:11px;width:102%;margin-left:-1%}
+  .mini{height:100%;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:34px 14px 24px;border-radius:0}
+  .mode-pc .mini{padding:12px 14px 20px}
+  .mini-nav{margin-bottom:10px;font-size:.86rem}
+  .mini-eyebrow{font-size:.55rem;margin-bottom:6px}
+  .mini h4{font-size:1.18rem;line-height:1.12}
+  .mode-pc .mini h4{font-size:1.28rem}
+  .mini-sub{font-size:.78rem;margin:7px 0 10px;line-height:1.4}
+  .mini-cta{padding:8px 13px;font-size:.76rem}
+  .mini-hero-wrap .mini-hero,.mini-hero{height:76px;margin-top:10px;border-radius:12px}
+  .mode-pc .mini-hero-wrap .mini-hero{height:88px}
+  .ai-tag{font-size:.58rem;left:7px;bottom:7px;padding:3px 7px}
+  .mini-gallery{gap:5px;margin-top:8px}
+  .mini-gallery img{height:38px;border-radius:8px}
+  .mini-cards{gap:6px;margin-top:10px}
+  .mini-cards div{min-height:42px;border-radius:9px}
+  .mini-cards div span{font-size:.62rem;padding:14px 6px 6px}
+  .mini-sections{margin-top:9px;gap:5px}
+  .mini-sections span{font-size:.62rem;padding:4px 8px}
+  .mini-foot{margin-top:14px;padding-top:10px;font-size:.68rem}
+  /* recolhida: so a barra de ferramentas fica fixa */
+  .preview-wrap.is-collapsed{max-height:58px}
+  .preview-wrap.is-collapsed .preview-stage{display:none}
+  .preview-wrap.is-collapsed .preview-head{margin-bottom:0}
+  /* continuar sempre alcancavel, sem o WhatsApp flutuante por cima */
+  .builder-nav{position:sticky;bottom:8px;z-index:25;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);padding:8px;border:1.5px solid #F0DFCA;border-radius:18px;box-shadow:0 14px 34px rgba(43,26,18,.18)}
+  .send-row{position:sticky;bottom:8px;z-index:25;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);padding:8px;border:1.5px solid #F0DFCA;border-radius:18px;box-shadow:0 14px 34px rgba(43,26,18,.18)}
+  .bstep{scroll-margin-top:calc(38dvh + 76px)}
+  /* tela toda continua grande, fora do limite compacto */
+  .preview-stage.is-full{height:auto;max-height:none;padding:54px 12px 14px;place-items:center}
+  .preview-stage.is-full.mode-phone .device-frame{width:min(390px,94vw)}
+  .preview-stage.is-full.mode-phone .device-screen{height:auto;max-height:calc(100dvh - 92px)}
+  .preview-stage.is-full.mode-pc .device-screen{height:auto;max-height:calc(100dvh - 110px)}
+  .preview-stage.is-full .mini{height:auto;max-height:calc(100dvh - 112px);padding:46px 18px 30px}
+  .preview-stage.is-full.mode-pc .mini{max-height:calc(100dvh - 150px);padding:18px}
+  .preview-stage.is-full .pv-close{top:10px;right:10px;padding:10px 16px}
+}
+@media(max-width:380px){
+  .preview-tools{grid-template-columns:.95fr .75fr 1.1fr 1fr}
+  .pv-btn{font-size:.7rem}
+  .mode-phone .device-frame{width:min(184px,56vw)}
+}
+/* recortes diferentes da mesma foto IA compartilhada */
+.mini-gallery img:nth-child(2),.mini-cards div:nth-child(2) img{object-position:22% 50%}
+.mini-gallery img:nth-child(3),.mini-cards div:nth-child(3) img{object-position:78% 50%}
+.mini-gallery img:nth-child(4){object-position:50% 22%}
+@media(max-width:920px){
+  .mode-phone .device-screen{height:calc(min(27dvh,228px) - 14px)}
+  .mode-pc .device-screen{height:calc(min(27dvh,228px) - 11px)}
+  .builder-nav{width:fit-content;max-width:100%;margin-left:auto}
+  .builder-nav .btn{flex:none}
+  .mini-gallery{grid-template-columns:repeat(3,1fr)}
+  .mini-gallery img:only-child{grid-column:1/-1;height:64px}
+}
+@media(max-width:920px){.builder{padding-bottom:92px}.builder-nav{bottom:10px}}

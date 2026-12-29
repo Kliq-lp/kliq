@@ -1,4 +1,4 @@
-window.__kliqVersion=5;
+window.__kliqVersion=7;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -21,7 +21,7 @@ $('#modelGrid').innerHTML=MODELS.map(m=>{
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=5" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=7" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
@@ -90,13 +90,16 @@ $('#sectionOptions').innerHTML=SECTIONS.map(s=>`<label class="check"><input type
 
 function niche(){return NICHES.find(n=>n.id===state.niche)}
 /* imagens de referencia geradas por IA por nicho (fallback quando o cliente nao sobe) */
-function aiSrc(kind,i){const id=state.niche||'outro';return kind==='hero'?`ia-${id}-hero.webp?v=6`:`ia-${id}-${i}.webp?v=6`}
+/* So 10 imagens IA no total, compartilhadas por grupo de nicho.
+   A galeria/cards reutilizam a mesma foto com recortes diferentes (CSS). */
+const AI_BY_NICHE={estetica:'estetica',dentista:'estetica',advogado:'advogado',fotografo:'fotografo',petshop:'petshop',barbearia:'barbearia',psicologo:'psicologo',arquiteto:'arquiteto',personal:'personal',restaurante:'restaurante',loja:'loja',outro:'loja'};
+function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=7`}
 function effectiveImages(){
   // por posicao: imagem do cliente se enviou, senao IA de referencia do ramo
   const list=[];
   if(state.images.logo)list.push({name:'logo.png',origin:'cliente'});
   list.push({name:'hero.jpg',origin:state.images.hero?'cliente':'IA (referencia)'});
-  const total=Math.max(3,state.images.gallery.length);
+  const total=Math.max(1,state.images.gallery.length);
   for(let i=0;i<total;i++)list.push({name:`foto${i+1}.jpg`,origin:state.images.gallery[i]?'cliente':'IA (referencia)'});
   return list;
 }
@@ -110,8 +113,8 @@ function updatePreview(){
   $('#miniHeadline').textContent=n?n.headline:'Seu negócio, do seu jeito.';
   $('#miniSub').textContent=`Atendimento personalizado${city?' em '+city.split('–')[0].split('-')[0].trim():''}. Agende pelo WhatsApp em menos de 1 minuto.`;
   $('#miniCards').innerHTML=(n?n.cards:['Serviços','Sobre','Contato']).map((c,i)=>{
-    const src=state.images.gallery[i]?state.images.gallery[i].url:aiSrc('gal',i+1);
-    return `<div><img src="${src}" alt="" loading="lazy"><span>${c}</span></div>`}).join('');
+    const src=state.images.gallery[i]?state.images.gallery[i].url:(i===0?aiSrc('gal',1):null);
+    return src?`<div><img src="${src}" alt="" loading="lazy"><span>${c}</span></div>`:`<div><span>${c}</span></div>`}).join('');
   $('#miniSections').innerHTML=SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>`<span>${s.label}</span>`).join('');
   const p=state.palette, mini=$('#miniSite');
   mini.style.setProperty('--p-bg',p.bg);mini.style.setProperty('--p-main',p.main);
@@ -141,7 +144,7 @@ function showStep(s){
   $$('.bstep').forEach(el=>el.classList.toggle('active',+el.dataset.step===step));
   $('#progressBar').style.width=(step/6*100)+'%';
   $('#stepLabel').textContent=`Passo ${step} de 6 · ${STEP_TITLES[step-1]}`;
-  $('#btnBack').style.visibility=step===1?'hidden':'visible';
+  $('#btnBack').style.display=step===1?'none':'';
   $('#btnNext').hidden=step===6;
   $('#sendRow').hidden=step!==6;
   $('#builderError').textContent='';
@@ -157,12 +160,21 @@ function validate(){
   if(step===4&&state.sections.size===0)return 'Escolha pelo menos uma seção pro seu site.';
   return '';
 }
+function scrollStepIntoView(){
+  if(window.innerWidth>920)return;
+  const form=document.querySelector('.builder-form');
+  if(!form)return;
+  const sticky=document.querySelector('.preview-wrap');
+  const offset=(sticky?sticky.getBoundingClientRect().height:0)+68;
+  const y=form.getBoundingClientRect().top+window.scrollY-offset;
+  window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+}
 $('#btnNext').onclick=()=>{
   const err=validate();
   if(err){$('#builderError').textContent=err;return}
-  showStep(step+1);
+  showStep(step+1);scrollStepIntoView();
 };
-$('#btnBack').onclick=()=>showStep(step-1);
+$('#btnBack').onclick=()=>{showStep(step-1);scrollStepIntoView()};
 
 function buildMessage(){
   const n=niche();
@@ -277,13 +289,13 @@ function updatePreviewImages(){
   hero.src=heroIsAi?aiSrc('hero'):state.images.hero.url;hero.hidden=false;
   if(tag)tag.hidden=!heroIsAi;
   const galSrcs=[];
-  const total=Math.max(3,state.images.gallery.length);
+  const total=Math.max(1,state.images.gallery.length);
   for(let i=0;i<Math.min(8,total);i++)galSrcs.push(state.images.gallery[i]?state.images.gallery[i].url:aiSrc('gal',i+1));
   gal.innerHTML=galSrcs.map(s=>`<img src="${s}" alt="" loading="lazy">`).join('');
   // cards de servico acompanham as imagens efetivas
   const n=niche();
   const cardsEl=$('#miniCards');
-  if(cardsEl&&n)cardsEl.innerHTML=n.cards.map((c,i)=>`<div><img src="${galSrcs[i]||aiSrc('gal',i+1)}" alt="" loading="lazy"><span>${c}</span></div>`).join('');
+  if(cardsEl)cardsEl.innerHTML=(n?n.cards:['Serviços','Sobre','Contato']).map((c,i)=>galSrcs[i]?`<div><img src="${galSrcs[i]}" alt="" loading="lazy"><span>${c}</span></div>`:`<div><span>${c}</span></div>`).join('');
 }
 $('#upLogo').addEventListener('change',e=>{handleUpload('logo',e.target.files);e.target.value=''});
 $('#upHero').addEventListener('change',e=>{handleUpload('hero',e.target.files);e.target.value=''});
@@ -353,7 +365,7 @@ function generateClientSite(){
   const waLink=msg=>`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
   const ctaMsg=`Olá! Vi o site de ${name} e quero mais informações.`;
   const hasLogo=!!state.images.logo, hasHero=true; // hero do cliente ou IA de referencia
-  const gallery=Array.from({length:Math.max(3,state.images.gallery.length)},(_,i)=>`foto${i+1}.jpg`);
+  const gallery=Array.from({length:Math.max(1,state.images.gallery.length)},(_,i)=>`foto${i+1}.jpg`);
   const secs=state.sections;
   const grad=`linear-gradient(150deg,${p.accent},${p.main})`;
   const initial=esc((name.trim()[0]||'S').toUpperCase());
@@ -719,7 +731,7 @@ mantendo os mesmos nomes (logo.png, hero.jpg, foto1.jpg...).
   files.push({name:'hero.jpg',data:state.images.hero
     ?new Uint8Array(await state.images.hero.blob.arrayBuffer())
     :await aiJpegBytes(aiSrc('hero'),1400)});
-  const galTotal=Math.max(3,state.images.gallery.length);
+  const galTotal=Math.max(1,state.images.gallery.length);
   for(let i=0;i<galTotal;i++)
     files.push({name:`foto${i+1}.jpg`,data:state.images.gallery[i]
       ?new Uint8Array(await state.images.gallery[i].blob.arrayBuffer())
@@ -797,6 +809,20 @@ function setPreviewMode(mode){
 if(previewStage){
   $('#pvPhone').onclick=()=>setPreviewMode('phone');
   $('#pvPc').onclick=()=>setPreviewMode('pc');
+  const pvToggle=$('#pvToggle'), previewWrap=document.querySelector('.preview-wrap');
+  if(pvToggle&&previewWrap){
+    pvToggle.onclick=()=>{
+      const collapsed=previewWrap.classList.toggle('is-collapsed');
+      pvToggle.textContent=collapsed?'Expandir':'Recolher';
+      pvToggle.setAttribute('aria-expanded',collapsed?'false':'true');
+    };
+  }
+  const builderSection=document.querySelector('#montador');
+  if(builderSection&&'IntersectionObserver' in window){
+    new IntersectionObserver(entries=>{
+      document.body.classList.toggle('builder-in-view',entries.some(e=>e.isIntersecting));
+    },{threshold:.04}).observe(builderSection);
+  }
   const exitFull=()=>{
     previewStage.classList.remove('is-full');
     document.body.classList.remove('preview-full-open');

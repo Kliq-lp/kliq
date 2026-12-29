@@ -1,4 +1,4 @@
-window.__kliqVersion=11;
+window.__kliqVersion=12;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -21,7 +21,7 @@ $('#modelGrid').innerHTML=MODELS.map(m=>{
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=11" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=12" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
@@ -119,7 +119,7 @@ function niche(){return NICHES.find(n=>n.id===state.niche)}
 /* So 10 imagens IA no total, compartilhadas por grupo de nicho.
    A galeria/cards reutilizam a mesma foto com recortes diferentes (CSS). */
 const AI_BY_NICHE={estetica:'estetica',dentista:'estetica',advogado:'advogado',fotografo:'fotografo',petshop:'petshop',barbearia:'barbearia',psicologo:'psicologo',arquiteto:'arquiteto',personal:'personal',restaurante:'restaurante',loja:'loja',outro:'loja'};
-function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=11`}
+function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=12`}
 function photosIn(slot){return state.photos.filter(p=>p.slot===slot)}
 function photoFileNames(){
   // nome do arquivo de cada foto conforme o lugar escolhido
@@ -225,10 +225,6 @@ function validate(){
   return '';
 }
 function scrollStepIntoView(){
-  const scroller=document.querySelector('#builderModalScroll');
-  if(scroller&&!document.querySelector('#builderModal').hidden){
-    scroller.scrollTo({top:0,behavior:'smooth'});return;
-  }
   const form=document.querySelector('.builder-form');
   if(form&&form.getBoundingClientRect().top<70){
     window.scrollTo({top:window.scrollY+form.getBoundingClientRect().top-96,behavior:'smooth'});
@@ -942,53 +938,7 @@ window.__kliqBuilder={state,buildClientZip,generateClientSite,imageList};
 
 
 
-/* ---------- montador: popup SO no celular; no PC fica na pagina ---------- */
-const builderModal=$('#builderModal');
-const builderEl=document.querySelector('.builder');
-const builderHome=$('#builderHome');
-const builderMq=window.matchMedia('(max-width:920px)');
-let builderReturnFocus=null;
-function placeBuilder(){
-  if(!builderEl)return;
-  if(builderMq.matches){
-    const scroller=$('#builderModalScroll');
-    if(scroller&&builderEl.parentElement!==scroller)scroller.appendChild(builderEl);
-  }else{
-    if(builderModal&&!builderModal.hidden)closeBuilder();
-    if(builderHome&&builderEl.parentElement!==builderHome)builderHome.appendChild(builderEl);
-  }
-}
-function openBuilder(ev){
-  if(ev)ev.preventDefault();
-  if(!builderMq.matches){
-    const sec=$('#montador');
-    if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
-    return;
-  }
-  if(!builderModal)return;
-  builderReturnFocus=document.activeElement;
-  builderModal.hidden=false;
-  document.body.classList.add('builder-modal-open');
-  const scroller=$('#builderModalScroll'); if(scroller)scroller.scrollTop=0;
-  const closeBtn=builderModal.querySelector('.builder-modal-close');
-  if(closeBtn)closeBtn.focus({preventScroll:true});
-}
-function closeBuilder(){
-  if(!builderModal||builderModal.hidden)return;
-  builderModal.hidden=true;
-  document.body.classList.remove('builder-modal-open');
-  if(builderReturnFocus&&builderReturnFocus.focus)builderReturnFocus.focus({preventScroll:true});
-}
-$$('[data-open-builder]').forEach(el=>el.addEventListener('click',openBuilder));
-$$('[data-close-builder]').forEach(el=>el.addEventListener('click',closeBuilder));
-document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape')return;
-  if(window.__pvStage&&window.__pvStage.classList.contains('is-full'))return; // Esc fecha tela toda primeiro
-  closeBuilder();
-});
-if(builderMq.addEventListener)builderMq.addEventListener('change',placeBuilder);
-placeBuilder();
-window.__kliqOpenBuilder=openBuilder;
+/* ---------- montador: secao normal na pagina, sem popup (v12) ---------- */
 
 /* ---------- header + menu mobile ---------- */
 const topBar=$('.top'), burgerBtn=$('#burgerBtn'), mobileMenu=$('#mobileMenu');
@@ -1017,8 +967,12 @@ function setPreviewMode(mode){
   $('#pvPc').classList.toggle('active',mode==='pc');
 }
 if(previewStage){
+  const pvMq=window.matchMedia('(max-width:920px)');
+  const applyPvMq=()=>{ if(pvMq.matches) setPreviewMode('phone'); };
+  if(pvMq.addEventListener)pvMq.addEventListener('change',applyPvMq);
+  applyPvMq();
   $('#pvPhone').onclick=()=>setPreviewMode('phone');
-  $('#pvPc').onclick=()=>setPreviewMode('pc');
+  $('#pvPc').onclick=()=>{ if(!pvMq.matches)setPreviewMode('pc'); };
   const pvToggle=$('#pvToggle'), previewWrap=document.querySelector('.preview-wrap');
   if(pvToggle&&previewWrap){
     pvToggle.onclick=()=>{

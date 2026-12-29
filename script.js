@@ -1,4 +1,4 @@
-window.__kliqVersion=10;
+window.__kliqVersion=11;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -21,7 +21,7 @@ $('#modelGrid').innerHTML=MODELS.map(m=>{
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=10" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=11" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
@@ -97,7 +97,7 @@ const SECTIONS=[
 const state={niche:null,palette:{...PALETTES[0]},paletteCustom:false,font:FONTS[0],mood:'Elegante',sections:new Set(['servicos','agendamento','depoimentos']),images:{logo:null},photos:[]};
 let photoSeq=0;
 let step=1;
-const STEP_TITLES=['Seu ramo','Dados do negócio','Cores e clima','Tipografia','Seções do site','Fotos e lugares','Conte pra gente','Confira e envie'];
+const STEP_TITLES=['Seu ramo','Cores e clima','Tipografia','Seções do site','Fotos e lugares','Conte pra gente','Seus dados','Confira e envie'];
 const TOTAL_STEPS=8;
 
 $('#nicheOptions').innerHTML=NICHES.map(n=>`<button type="button" class="opt" data-niche="${n.id}"><span class="ico">${n.ico}</span>${n.label}</button>`).join('');
@@ -119,7 +119,7 @@ function niche(){return NICHES.find(n=>n.id===state.niche)}
 /* So 10 imagens IA no total, compartilhadas por grupo de nicho.
    A galeria/cards reutilizam a mesma foto com recortes diferentes (CSS). */
 const AI_BY_NICHE={estetica:'estetica',dentista:'estetica',advogado:'advogado',fotografo:'fotografo',petshop:'petshop',barbearia:'barbearia',psicologo:'psicologo',arquiteto:'arquiteto',personal:'personal',restaurante:'restaurante',loja:'loja',outro:'loja'};
-function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=10`}
+function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=11`}
 function photosIn(slot){return state.photos.filter(p=>p.slot===slot)}
 function photoFileNames(){
   // nome do arquivo de cada foto conforme o lugar escolhido
@@ -211,23 +211,27 @@ function showStep(s){
   $('#sendRow').hidden=step!==TOTAL_STEPS;
   $('#builderError').textContent='';
   if(step===TOTAL_STEPS)renderSummary();
-  if(step===4)renderFonts();
+  if(step===3)renderFonts();
 }
 function validate(){
   if(step===1&&!state.niche)return 'Escolha o seu ramo pra continuar.';
-  if(step===2){
+  if(step===4&&state.sections.size===0)return 'Escolha pelo menos uma seção pro seu site.';
+  if(step===7){
     if(!$('#fName').value.trim())return 'Conta pra gente o nome do negócio.';
     if(!$('#fCity').value.trim())return 'Qual é a cidade do negócio?';
     if($('#fWhats').value.replace(/\D/g,'').length<10)return 'Confira o WhatsApp com DDD — é ele que vai nos botões do site.';
+    if(!$('#fSender').value.trim())return 'So falta o seu nome pra gente te chamar direito.';
   }
-  if(step===5&&state.sections.size===0)return 'Escolha pelo menos uma seção pro seu site.';
-  if(step===7&&!$('#fSender').value.trim())return 'So falta o seu nome pra gente te chamar direito.';
   return '';
 }
 function scrollStepIntoView(){
   const scroller=document.querySelector('#builderModalScroll');
   if(scroller&&!document.querySelector('#builderModal').hidden){
     scroller.scrollTo({top:0,behavior:'smooth'});return;
+  }
+  const form=document.querySelector('.builder-form');
+  if(form&&form.getBoundingClientRect().top<70){
+    window.scrollTo({top:window.scrollY+form.getBoundingClientRect().top-96,behavior:'smooth'});
   }
 }
 $('#btnNext').onclick=()=>{
@@ -938,11 +942,29 @@ window.__kliqBuilder={state,buildClientZip,generateClientSite,imageList};
 
 
 
-/* ---------- popup do montador ---------- */
+/* ---------- montador: popup SO no celular; no PC fica na pagina ---------- */
 const builderModal=$('#builderModal');
+const builderEl=document.querySelector('.builder');
+const builderHome=$('#builderHome');
+const builderMq=window.matchMedia('(max-width:920px)');
 let builderReturnFocus=null;
+function placeBuilder(){
+  if(!builderEl)return;
+  if(builderMq.matches){
+    const scroller=$('#builderModalScroll');
+    if(scroller&&builderEl.parentElement!==scroller)scroller.appendChild(builderEl);
+  }else{
+    if(builderModal&&!builderModal.hidden)closeBuilder();
+    if(builderHome&&builderEl.parentElement!==builderHome)builderHome.appendChild(builderEl);
+  }
+}
 function openBuilder(ev){
   if(ev)ev.preventDefault();
+  if(!builderMq.matches){
+    const sec=$('#montador');
+    if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
   if(!builderModal)return;
   builderReturnFocus=document.activeElement;
   builderModal.hidden=false;
@@ -964,6 +986,8 @@ document.addEventListener('keydown',e=>{
   if(window.__pvStage&&window.__pvStage.classList.contains('is-full'))return; // Esc fecha tela toda primeiro
   closeBuilder();
 });
+if(builderMq.addEventListener)builderMq.addEventListener('change',placeBuilder);
+placeBuilder();
 window.__kliqOpenBuilder=openBuilder;
 
 /* ---------- header + menu mobile ---------- */

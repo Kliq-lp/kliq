@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kliq — Sites que transformam visitas em agendamentos</title>
 <meta name="description" content="A Kliq cria landing pages premium para clínicas, advogados, fotógrafos e negócios locais. Monte o seu site aqui e receba um protótipo personalizado.">
-<link rel="icon" href="favicon.svg?v=10">
+<link rel="icon" href="favicon.svg?v=11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Playfair+Display:wght@600;800&family=Bebas+Neue&family=Dancing+Script:wght@600;700&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
 <style id="kliq-critical">
@@ -32,7 +32,7 @@
 .device-frame{position:relative}.device-screen{position:relative;overflow:hidden}.side-btn,.laptop-base,.laptop-cam,.home-bar{display:none}.mode-phone .side-btn{display:block;position:absolute;width:4px;border-radius:3px;background:#3A2418}.mode-pc .laptop-base{display:block}.mode-pc .laptop-cam{display:flex}.mode-phone .home-bar{display:block}.ai-tag{position:absolute;left:10px;bottom:10px;background:rgba(20,12,7,.72);color:#FFF6EC;font-size:.66rem;font-weight:700;padding:4px 10px;border-radius:999px}.mini-hero-wrap{position:relative;display:block}
 .thumb-label{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 14px;background:linear-gradient(180deg,transparent,rgba(18,10,5,.82));color:#fff}
 </style>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -75,7 +75,7 @@
     </div>
   </div>
   <div class="hero-media reveal">
-    <img src="hero.webp?v=10" alt="Site premium em notebook e celular" fetchpriority="high">
+    <img src="hero.webp?v=11" alt="Site premium em notebook e celular" fetchpriority="high">
     <div class="float-card fc1">💬 Novo agendamento<small>pelo WhatsApp, direto do site</small></div>
     <div class="float-card fc2">⭐⭐⭐⭐⭐<small>“Ficou muito bonito”</small></div>
   </div>
@@ -124,14 +124,15 @@
       <div class="builder-cta-copy">
         <h3>Leva 2 minutos, direto do celular 📱</h3>
         <ul>
-          <li>Escolha ramo, estilo e seções com toques grandes</li>
-          <li>Suba suas imagens ou use imagens de referência</li>
+          <li>Escolha ramo, cores, letra, seções e fotos com toques grandes</li>
+          <li>Seus dados só no final, rapidinho</li>
           <li>Veja a prévia nascer e envie a base no WhatsApp</li>
         </ul>
       </div>
       <button class="btn btn-big btn-open-builder" type="button" data-open-builder>Monte seu site →</button>
       <small>Abre uma janela de edição. Sem compromisso: você só envia se quiser.</small>
     </div>
+    <div id="builderHome"><!-- no PC o montador mora aqui, na página; no celular ele vai pro popup --></div>
   </div>
 </section>
 
@@ -156,14 +157,6 @@
         </div>
         <!-- PASSO 2 -->
         <div class="bstep" data-step="2">
-          <h3>Dados do negócio</h3>
-          <label>Nome do negócio *<input id="fName" type="text" placeholder="Ex.: Studio Bella Pele" autocomplete="organization"></label>
-          <label>Cidade *<input id="fCity" type="text" placeholder="Ex.: Campinas – SP"></label>
-          <label>Seu WhatsApp (com DDD) *<input id="fWhats" type="tel" inputmode="tel" placeholder="(19) 99999-9999"></label>
-          <p class="hint">É pra esse número que os botões do seu site vão apontar.</p>
-        </div>
-        <!-- PASSO 3 -->
-        <div class="bstep" data-step="3">
           <h3>Estilo visual</h3>
           <p class="hint">Escolha uma paleta — a prévia muda na hora.</p>
           <div class="palettes" id="paletteOptions"></div>
@@ -179,19 +172,19 @@
           <p class="hint" style="margin-top:18px">E o clima do site?</p>
           <div class="options small" id="moodOptions"></div>
         </div>
-        <!-- PASSO 4 TIPOGRAFIA -->
-        <div class="bstep" data-step="4">
+        <!-- PASSO 3 TIPOGRAFIA -->
+        <div class="bstep" data-step="3">
           <h3>Tipografia ✍️</h3>
           <p class="hint">Escolha a letra dos títulos. Olha como fica o nome do seu negócio em cada uma:</p>
           <div class="fonts" id="fontOptions"></div>
         </div>
-        <!-- PASSO 5 -->
-        <div class="bstep" data-step="5">
+        <!-- PASSO 4 -->
+        <div class="bstep" data-step="4">
           <h3>O que seu site precisa ter?</h3>
           <div class="checks" id="sectionOptions"></div>
         </div>
-        <!-- PASSO 6 FOTOS COM POSICAO -->
-        <div class="bstep" data-step="6">
+        <!-- PASSO 5 FOTOS COM POSICAO -->
+        <div class="bstep" data-step="5">
           <h3>Suas fotos, nos lugares certos 📸</h3>
           <p class="hint">Suba suas fotos e toque pra escolher <b>onde cada uma vai</b>: capa (topo), sobre você, serviços ou galeria. A prévia mostra na hora. Sem fotos? Entram imagens de referência (IA) do seu ramo, pra trocar depois.</p>
           <div class="uploads">
@@ -208,12 +201,21 @@
           </div>
           <p class="hint" id="uploadStatus">As fotos são reduzidas automaticamente no seu aparelho, pra o envio não ficar pesado.</p>
         </div>
-        <!-- PASSO 7 -->
-        <div class="bstep" data-step="7">
+        <!-- PASSO 6 -->
+        <div class="bstep" data-step="6">
           <h3>Conte pra gente 💬</h3>
           <label>Escreva o que você quer a mais
             <textarea id="fExtra" rows="5" placeholder="Ex.: quero destacar a limpeza de pele com desconto, colocar fotos do espaço, tenho Instagram @meunegocio, atendo só com hora marcada..."></textarea>
           </label>
+        </div>
+        <!-- PASSO 7 -->
+        <div class="bstep" data-step="7">
+          <h3>Quase lá: seus dados</h3>
+          <p class="hint">A personalização já está pronta. Agora conta pra gente quem é você, pra finalizar e enviar.</p>
+          <label>Nome do negócio *<input id="fName" type="text" placeholder="Ex.: Studio Bella Pele" autocomplete="organization"></label>
+          <label>Cidade *<input id="fCity" type="text" placeholder="Ex.: Campinas – SP"></label>
+          <label>Seu WhatsApp (com DDD) *<input id="fWhats" type="tel" inputmode="tel" placeholder="(19) 99999-9999"></label>
+          <p class="hint">É pra esse número que os botões do seu site vão apontar.</p>
           <label>Seu nome *<input id="fSender" type="text" placeholder="Como a gente te chama?" autocomplete="name"></label>
         </div>
         <!-- PASSO 8 ENVIO -->
@@ -382,18 +384,18 @@
 </a>
 <script>
 /* Anti-cache: se CSS/JS antigos vierem do cache, recarrega UMA vez com versão nova */
-window.__kliqExpected=10;
+window.__kliqExpected=11;
 window.addEventListener('load',function(){
   setTimeout(function(){
     var cssV=getComputedStyle(document.documentElement).getPropertyValue('--kliq-v').trim();
-    var ok=(window.__kliqVersion===window.__kliqExpected)&&(cssV==='10');
-    if(!ok&&!sessionStorage.getItem('kliq-v10-reload')){
-      sessionStorage.setItem('kliq-v10-reload','1');
-      var u=new URL(location.href);u.searchParams.set('v','10-'+Date.now());location.replace(u.toString());
+    var ok=(window.__kliqVersion===window.__kliqExpected)&&(cssV==='11');
+    if(!ok&&!sessionStorage.getItem('kliq-v11-reload')){
+      sessionStorage.setItem('kliq-v11-reload','1');
+      var u=new URL(location.href);u.searchParams.set('v','11-'+Date.now());location.replace(u.toString());
     }
   },350);
 });
 </script>
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>

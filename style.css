@@ -1,4 +1,4 @@
-:root{--kliq-v:4;--brown:#2B1A12;--brown2:#3A2418;--orange:#F26B2A;--orange2:#FF7A33;--cream:#FFF6EC;--gold:#E8B25C;--wa:#25D366;--ink:#2B1A12}
+:root{--kliq-v:5;--brown:#2B1A12;--brown2:#3A2418;--orange:#F26B2A;--orange2:#FF7A33;--cream:#FFF6EC;--gold:#E8B25C;--wa:#25D366;--ink:#2B1A12}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Inter,system-ui,sans-serif;background:var(--brown);color:var(--cream);overflow-x:hidden;line-height:1.55}
@@ -301,3 +301,109 @@ body.menu-open,body.preview-full-open{overflow:hidden}
 @media(min-width:921px){.builder.builder-pc{grid-template-columns:.82fr 1.18fr}}
 
 .footer-bottom{width:min(1180px,calc(100% - 44px))}
+
+/* ===== v5: modelos compactos sem "Todos", base do montador, celular de verdade ===== */
+.base-note{margin-top:22px;background:#FFF0E2;border:1.5px solid #F0C49A;color:var(--ink);border-radius:18px;padding:16px 20px;max-width:860px;font-size:1rem}
+.base-note b{color:#B34A14}
+#modelos .section,#modelos{scroll-margin-top:80px}
+#modelos .sub{margin-top:10px}
+.filters{gap:8px;margin:22px 0 18px}
+.chip{padding:9px 16px;font-size:.92rem;min-height:42px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:16px}
+.card{border-radius:16px}
+.thumb{height:158px}
+.card:hover .thumb img,.card:focus-visible .thumb img{transform:translateY(calc(-100% + 158px))}
+.thumb-label{padding:34px 14px 11px}
+.thumb-label h3{font-size:1.12rem}
+.card-body{padding:12px 14px 14px;font-size:.92rem}
+.send-row .btn-wa{flex:1 1 100%;min-height:58px;font-size:1.05rem}
+.export-box p{line-height:1.65}
+@media(max-width:920px){
+  .preview-wrap{order:0} /* formulario primeiro no celular; previa depois, sem empurrar os passos */
+  .builder{gap:26px}
+}
+@media(max-width:640px){
+  .wrap{padding:0 16px}
+  .section{padding:58px 0}
+  h2{font-size:2rem}
+  .hero{padding:104px 16px 0;gap:24px}
+  .hero h1{font-size:2.35rem}
+  .lead{font-size:1.02rem;margin:18px 0 24px}
+  .cta-row .btn{flex:1 1 100%;min-height:56px}
+  .stats{gap:18px;margin-top:30px}
+  .stats strong{font-size:1.5rem}
+  .float-card{font-size:.82rem;padding:9px 12px}
+  .fc1{bottom:18px;left:6px}.fc2{top:12px;right:6px}
+  .marquee{padding:30px 0 38px}
+  .filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .grid{grid-template-columns:1fr 1fr;gap:12px}
+  .thumb{height:128px}
+  .card:hover .thumb img{transform:translateY(calc(-100% + 128px))}
+  .thumb-label h3{font-size:.98rem}
+  .thumb-label small{font-size:.6rem}
+  .card-body{display:block;padding:10px 12px 12px}
+  .card-body b{display:block;font-size:.88rem}
+  .card-body span{font-size:.82rem}
+  .steps{gap:14px;margin-top:32px}
+  .step{padding:22px 20px}
+  .builder{padding:20px 14px;border-radius:22px;margin-top:30px}
+  .bstep h3{font-size:1.32rem;margin-bottom:16px}
+  .options{grid-template-columns:1fr 1fr;gap:10px}
+  .opt{padding:15px 12px;min-height:76px}
+  .palettes{grid-template-columns:1fr 1fr;gap:10px}
+  .checks{grid-template-columns:1fr;gap:10px}
+  .check{padding:14px}
+  input,textarea{font-size:16px;padding:14px} /* 16px evita zoom automatico no iPhone */
+  .upload-btn{width:100%;justify-content:center;min-height:52px}
+  .builder-nav{gap:10px}
+  .builder-nav .btn{flex:1;min-height:54px;padding:14px 10px}
+  .preview-tools{width:100%}
+  .pv-btn{flex:1;padding:11px 8px;font-size:.84rem;min-height:46px}
+  .mode-phone .device-frame{width:min(330px,100%);padding:10px;border-radius:38px}
+  .mini{min-height:0;padding:40px 18px 22px}
+  .mini h4{font-size:1.65rem}
+  .mini-cards div{min-height:56px}
+  .prices{gap:18px}
+  .price{padding:30px 24px}
+  .final-cta{padding:44px 20px;margin-top:54px}
+  .wa-float{width:56px;height:56px;right:14px;bottom:14px}
+  .base-note{padding:14px 16px;font-size:.95rem}
+}
+@media(max-width:380px){
+  .top .btn-small{display:none} /* logo + menu, sem apertar */
+  .grid{grid-template-columns:1fr 1fr}
+  .options{grid-template-columns:1fr 1fr}
+  .opt{font-size:.92rem}
+  .hero h1{font-size:2.1rem}
+}
+
+/* ===== v5 mobile: previa fixa e compacta, visivel enquanto personaliza ===== */
+@media(max-width:920px){
+  .builder{display:flex;flex-direction:column}
+  .preview-wrap{order:-1;position:sticky;top:60px;z-index:30;background:#fff;border:1.5px solid #F0DFCA;border-radius:20px;padding:10px 10px 8px;box-shadow:0 18px 44px rgba(43,26,18,.20)}
+  .preview-label{display:none}
+  .preview-head{margin-bottom:8px}
+  .preview-note{display:none}
+  .mode-phone .device-frame{width:min(252px,74vw);padding:8px;border-radius:34px}
+  .mode-pc .device-frame{width:100%;padding:6px}
+  .mini{min-height:0;max-height:228px;overflow-y:auto;padding:36px 16px 16px;border-radius:27px;scrollbar-width:thin}
+  .mode-pc .mini{max-height:228px;padding:16px 18px;border-radius:0 0 12px 12px}
+  .mini-nav{margin-bottom:14px}
+  .mini h4{font-size:1.32rem}
+  .mode-pc .mini h4{font-size:1.45rem}
+  .mini-sub{margin:9px 0 13px;font-size:.85rem}
+  .mini-cta{padding:10px 16px;font-size:.84rem}
+  .mini-hero{height:92px;margin-top:12px}
+  .mode-pc .mini-hero{height:110px}
+  .mini-cards{margin-top:14px}
+  .mini-cards div{min-height:44px}
+  .mini-sections{margin-top:12px}
+  .phone-notch{width:84px;height:16px}
+}
+.mini{overflow-x:hidden}
+.mini-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mini-cards div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){.pv-btn{white-space:nowrap;font-size:.8rem;padding:11px 6px}}
+@media(max-width:920px){.mode-pc .mini-cards div{font-size:.72rem;padding:12px 9px;overflow-wrap:normal;hyphens:auto}}

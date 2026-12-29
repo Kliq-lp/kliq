@@ -1,4 +1,4 @@
-window.__kliqVersion=4;
+window.__kliqVersion=5;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -21,18 +21,19 @@ $('#modelGrid').innerHTML=MODELS.map(m=>{
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=4" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=5" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
    </div>
    <div class="card-body"><b>${m.tag}</b><span>Abrir ao vivo ↗</span></div>
  </a>`}).join('');
-$$('.chip').forEach(c=>c.onclick=()=>{
-  $$('.chip').forEach(x=>x.classList.toggle('active',x===c));
-  const f=c.dataset.filter;
-  $$('#modelGrid .card').forEach(card=>card.classList.toggle('hide',f!=='todos'&&card.dataset.cat!==f));
-});
+function applyFilter(f){
+  $$('.chip').forEach(x=>x.classList.toggle('active',x.dataset.filter===f));
+  $$('#modelGrid .card').forEach(card=>card.classList.toggle('hide',card.dataset.cat!==f));
+}
+$$('.chip').forEach(c=>c.onclick=()=>applyFilter(c.dataset.filter));
+applyFilter('saude');
 
 /* ---------- reveal + contadores ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
@@ -133,7 +134,7 @@ function showStep(s){
   if(step===6)renderSummary();
 }
 function validate(){
-  if(step===1&&!state.niche)return 'Escolha o seu ramo pra continuar 🙂';
+  if(step===1&&!state.niche)return 'Escolha o seu ramo pra continuar.';
   if(step===2){
     if(!$('#fName').value.trim())return 'Conta pra gente o nome do negócio.';
     if(!$('#fCity').value.trim())return 'Qual é a cidade do negócio?';
@@ -153,38 +154,31 @@ function buildMessage(){
   const n=niche();
   const secs=SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>s.label).join(', ');
   const extra=$('#fExtra').value.trim();
+  const imgs=imageList();
   return [
-   'Olá, Carlos! Montei meu site no site da Kliq 🚀','',
-   `👤 Nome: ${$('#fSender').value.trim()}`,
-   `🏢 Negócio: ${$('#fName').value.trim()}`,
-   `🎯 Ramo: ${n?n.label:'—'}`,
-   `📍 Cidade: ${$('#fCity').value.trim()}`,
-   `📱 Meu WhatsApp: ${$('#fWhats').value.trim()}`,
-   `🎨 Estilo: ${state.palette.label} · clima ${state.mood.toLowerCase()}`,
-   `🧩 Seções: ${secs}`,
-   `🖼️ Imagens enviadas: ${imageList().join(', ')||'nenhuma (usar fundos gerados)'}`,
-   '📦 Anexo o ZIP com o site pronto (index.html, style.css, script.js e imagens) — é só montar/publicar.',
-   extra?`\n💬 O que quero a mais:\n${extra}`:'',
-   '\nPode me mandar o protótipo? Obrigado!'
+   'Ola, Carlos! Montei a base do meu site no site da Kliq.','',
+   '- Nome: '+$('#fSender').value.trim(),
+   '- Negocio: '+$('#fName').value.trim(),
+   '- Ramo: '+(n?n.label:'-'),
+   '- Cidade: '+$('#fCity').value.trim(),
+   '- Meu WhatsApp: '+$('#fWhats').value.trim(),
+   '- Estilo: '+state.palette.label+' / clima '+state.mood.toLowerCase(),
+   '- Secoes: '+secs,
+   '- Imagens que enviei: '+(imgs.length?imgs.join(', '):'nenhuma (usar fundos gerados)'),
+   '- Anexo: arquivo com a base do site e minhas imagens (HTML, CSS, JS e imagens).',
+   extra?'\nO que quero a mais:\n'+extra:'',
+   '\nSei que isso e a base: voce finaliza, me mostra o prototipo pra aprovar e publica. Obrigado!'
   ].filter(Boolean).join('\n');
 }
 function renderSummary(){
   const n=niche();
   $('#summary').textContent=
-   `🏢 ${$('#fName').value.trim()||'Seu negócio'} · ${n?n.label:''}\n`+
-   `📍 ${$('#fCity').value.trim()} · 📱 ${$('#fWhats').value.trim()}\n`+
-   `🎨 ${state.palette.label} · ${state.mood}\n`+
-   `🧩 ${SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>s.label).join(', ')}\n`+
-   `🖼️ Imagens: ${imageList().join(', ')||'nenhuma — fundos gerados'}`;
+   'Negocio: '+($('#fName').value.trim()||'Seu negocio')+' - '+(n?n.label:'')+'\n'+
+   'Cidade: '+$('#fCity').value.trim()+' | WhatsApp: '+$('#fWhats').value.trim()+'\n'+
+   'Estilo: '+state.palette.label+' / '+state.mood+'\n'+
+   'Secoes: '+SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>s.label).join(', ')+'\n'+
+   'Imagens: '+(imageList().join(', ')||'nenhuma - fundos gerados');
 }
-$('#btnSendWhats').onclick=()=>{
-  if(!$('#fSender').value.trim()){$('#builderError').textContent='Só falta o seu nome pra gente te chamar direito 🙂';return}
-  window.open('https://wa.me/5519989552362?text='+encodeURIComponent(buildMessage()),'_blank');
-};
-$('#btnSendMail').onclick=()=>{
-  if(!$('#fSender').value.trim()){$('#builderError').textContent='Só falta o seu nome pra gente te chamar direito 🙂';return}
-  location.href='mailto:empresakliq@gmail.com?subject='+encodeURIComponent('Quero meu site — '+$('#fName').value.trim())+'&body='+encodeURIComponent(buildMessage());
-};
 updatePreview();showStep(1);
 
 /* ---------- upload de imagens do cliente ---------- */
@@ -217,8 +211,8 @@ async function compressImage(file,maxSide,type,quality){
 }
 async function handleUpload(kind,files){
   const list=[...files].filter(f=>f.type.startsWith('image/'));
-  if(!list.length){setUploadStatus('⚠️ Selecione arquivos de imagem (JPG, PNG, WEBP…).');return}
-  setUploadStatus('⏳ Preparando suas imagens…');
+  if(!list.length){setUploadStatus('Selecione arquivos de imagem (JPG, PNG, WEBP…).');return}
+  setUploadStatus('Preparando suas imagens…');
   try{
     if(kind==='logo'||kind==='hero'){
       const f=list[0];
@@ -238,13 +232,13 @@ async function handleUpload(kind,files){
         added++;
       }
       if(!added&&state.images.gallery.length>=MAX_GALLERY)
-        setUploadStatus(`⚠️ Limite de ${MAX_GALLERY} fotos na galeria atingido.`);
+        setUploadStatus(`Limite de ${MAX_GALLERY} fotos na galeria atingido.`);
     }
     renderThumbs();updatePreviewImages();
     const total=imageList().length;
-    setUploadStatus(total?`✅ ${total} imagem(ns) pronta(s): ${imageList().join(', ')} — já entram no ZIP do seu site.`:'As imagens são reduzidas automaticamente no seu aparelho, pra o ZIP não ficar pesado.');
+    setUploadStatus(total?`${total} imagem(ns) pronta(s): ${imageList().join(', ')} - vao junto no envio pra Kliq.`:'As imagens são reduzidas automaticamente no seu aparelho, pra o ZIP não ficar pesado.');
     if(step===6)renderSummary();
-  }catch(err){setUploadStatus('⚠️ '+(err.message||'Algo deu errado com a imagem. Tente outra.'))}
+  }catch(err){setUploadStatus('Ops: '+(err.message||'Algo deu errado com a imagem. Tente outra.'))}
 }
 function thumbHTML(img,label,kind,index){
   return `<div class="thumb-item"><img src="${img.url}" alt="${label}"><button type="button" aria-label="Remover ${label}" data-remove="${kind}" data-index="${index}">×</button><small>${label}</small></div>`;
@@ -258,7 +252,7 @@ function renderThumbs(){
     if(kind==='gallery'){URL.revokeObjectURL(state.images.gallery[idx].url);state.images.gallery.splice(idx,1)}
     else{URL.revokeObjectURL(state.images[kind].url);state.images[kind]=null}
     renderThumbs();updatePreviewImages();
-    setUploadStatus(imageList().length?`🖼️ Restaram: ${imageList().join(', ')}`:'Nenhuma imagem — usaremos fundos bonitos gerados.');
+    setUploadStatus(imageList().length?`Restaram: ${imageList().join(', ')}`:'Nenhuma imagem — usaremos fundos bonitos gerados.');
   });
 }
 function updatePreviewImages(){
@@ -655,6 +649,7 @@ async function buildClientZip(){
 ==================================================
 
 O QUE TEM NESTE ZIP
+- briefing.txt -> escolhas e pedido do cliente (base do site)
 - index.html   -> a página do site
 - style.css    -> o visual (cores ${state.palette.label}, clima ${state.mood})
 - script.js    -> animações, formulários e botões de WhatsApp
@@ -680,7 +675,9 @@ mantendo os mesmos nomes (logo.png, hero.jpg, foto1.jpg...).
 `;
   const initial=esc((site.name.trim()[0]||'S').toUpperCase());
   const favicon=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${state.palette.main}"/><text x="32" y="44" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">${initial}</text></svg>`;
+  const briefing=buildMessage()+'\n\n---\nArquivo gerado pelo montador Kliq: base do site + imagens do cliente. A Kliq finaliza e publica apos aprovacao.\n';
   const files=[
+    {name:'briefing.txt',data:enc.encode(briefing)},
     {name:'index.html',data:enc.encode(site.html)},
     {name:'style.css',data:enc.encode(site.css)},
     {name:'script.js',data:enc.encode(site.js)},
@@ -702,41 +699,35 @@ function downloadBlob(blob,fileName){
 }
 function setSendStatus(t){const el=$('#sendStatus');if(el)el.textContent=t}
 function validSender(){
-  if(!$('#fSender').value.trim()){$('#builderError').textContent='Só falta o seu nome pra gente te chamar direito 🙂';return false}
+  if(!$('#fSender').value.trim()){$('#builderError').textContent='So falta o seu nome pra gente te chamar direito.';return false}
   $('#builderError').textContent='';return true;
 }
 let zipBusy=false;
 async function withZip(fn){
   if(zipBusy||!validSender())return;
-  zipBusy=true;setSendStatus('⏳ Gerando seu site (HTML, CSS, JS e imagens)…');
+  zipBusy=true;setSendStatus('Preparando o arquivo com a base e suas imagens...');
   try{await fn(await buildClientZip())}
-  catch(err){console.error(err);setSendStatus('⚠️ Algo deu errado ao gerar o ZIP. Tente de novo.')}
+  catch(err){console.error(err);setSendStatus('Algo deu errado ao preparar o envio. Tente de novo.')}
   finally{zipBusy=false}
 }
-$('#btnDownloadZip').onclick=()=>withZip(async({blob,fileName,files})=>{
-  downloadBlob(blob,fileName);
-  setSendStatus(`✅ ZIP baixado: ${fileName} (${files.length} arquivos: ${files.join(', ')}).`);
-});
 $('#btnSendWhats').onclick=()=>withZip(async({blob,fileName,files})=>{
   const file=new File([blob],fileName,{type:'application/zip'});
   const text=buildMessage();
   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    setSendStatus('Abrindo o compartilhamento: escolha WhatsApp, depois o contato da Kliq, e toque em enviar. O arquivo vai junto.');
     try{
-      await navigator.share({files:[file],title:'Meu site montado na Kliq',text});
-      setSendStatus('✅ Compartilhado! Se escolheu o WhatsApp da Kliq, o ZIP já foi junto na conversa.');
+      await navigator.share({files:[file],title:'Base do meu site - Kliq',text});
+      setSendStatus('Pronto! Se voce escolheu o WhatsApp da Kliq e tocou em enviar, a base e suas imagens ja foram. A Kliq finaliza e te mostra o prototipo.');
       return;
     }catch(err){
-      if(err&&err.name==='AbortError'){setSendStatus('Compartilhamento cancelado — seu ZIP continua pronto pra baixar ou enviar.');return}
+      if(err&&err.name==='AbortError'){setSendStatus('Envio cancelado. Quando quiser, toque no botao verde de novo e escolha WhatsApp > Kliq > enviar.');return}
     }
   }
+  // Sem compartilhamento de arquivo neste aparelho/navegador:
+  // o arquivo e salvo so para ser anexado na conversa (nao e um download do site pronto).
   downloadBlob(blob,fileName);
-  setSendStatus(`⬇ Baixei o ${fileName} e abri o WhatsApp da Kliq — agora é só ANEXAR o ZIP baixado na conversa (clipe 📎).`);
+  setSendStatus('Seu aparelho nao compartilha arquivo direto. Salvei o arquivo de envio ('+fileName+') e abri o WhatsApp da Kliq: toque no clipe de anexo, escolha esse arquivo e envie. Ele contem a base e suas imagens.');
   window.open('https://wa.me/5519989552362?text='+encodeURIComponent(text),'_blank');
-});
-$('#btnSendMail').onclick=()=>withZip(async({blob,fileName})=>{
-  downloadBlob(blob,fileName);
-  setSendStatus(`⬇ Baixei o ${fileName} — anexe ele no e-mail que abriu.`);
-  location.href='mailto:empresakliq@gmail.com?subject='+encodeURIComponent('Meu site montado — '+$('#fName').value.trim())+'&body='+encodeURIComponent(buildMessage()+'\n\n(Estou anexando o ZIP do site gerado no montador.)');
 });
 window.__kliqBuilder={state,buildClientZip,generateClientSite,imageList};
 

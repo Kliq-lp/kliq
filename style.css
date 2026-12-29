@@ -1,4 +1,4 @@
-:root{--kliq-v:5;--brown:#2B1A12;--brown2:#3A2418;--orange:#F26B2A;--orange2:#FF7A33;--cream:#FFF6EC;--gold:#E8B25C;--wa:#25D366;--ink:#2B1A12}
+:root{--kliq-v:6;--brown:#2B1A12;--brown2:#3A2418;--orange:#F26B2A;--orange2:#FF7A33;--cream:#FFF6EC;--gold:#E8B25C;--wa:#25D366;--ink:#2B1A12}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Inter,system-ui,sans-serif;background:var(--brown);color:var(--cream);overflow-x:hidden;line-height:1.55}
@@ -407,3 +407,79 @@ body.menu-open,body.preview-full-open{overflow:hidden}
 .mini-cards div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:640px){.pv-btn{white-space:nowrap;font-size:.8rem;padding:11px 6px}}
 @media(max-width:920px){.mode-pc .mini-cards div{font-size:.72rem;padding:12px 9px;overflow-wrap:normal;hyphens:auto}}
+
+
+/* ===== v6: molduras de aparelho de verdade + imagens IA ===== */
+.device-frame{position:relative}
+.device-screen{position:relative;overflow:hidden;background:#FFF6EC}
+.side-btn,.laptop-base,.laptop-cam,.home-bar{display:none}
+/* --- celular: moldura, notch com câmera, botões laterais, home bar --- */
+.mode-phone .device-frame{width:min(332px,100%);padding:11px;border-radius:50px;
+  background:linear-gradient(155deg,#4A3423,#160D08 38%,#2B1A12 70%,#0E0704);
+  border:1px solid rgba(255,214,178,.28);
+  box-shadow:0 40px 80px rgba(43,26,18,.42),inset 0 0 0 2px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,235,214,.5)}
+.mode-phone .device-screen{border-radius:40px}
+.mode-phone .side-btn{display:block;position:absolute;width:4px;border-radius:3px;
+  background:linear-gradient(90deg,#5A3D28,#241509);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.mode-phone .sb-vol1{left:-4px;top:118px;height:34px}
+.mode-phone .sb-vol2{left:-4px;top:160px;height:34px}
+.mode-phone .sb-power{right:-4px;top:138px;height:56px}
+.mode-phone .phone-notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;
+  width:104px;height:26px;background:#0B0503;border-radius:999px;margin:0;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:12px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.mode-phone .notch-cam{width:11px;height:11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#7FB2E8,#1B2A44 55%,#05080F);box-shadow:0 0 0 2.5px #1E1409}
+.mode-phone .mini{margin-top:0;border-radius:0;padding:52px 20px 34px}
+.mode-phone .home-bar{display:block;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  width:118px;height:5px;border-radius:99px;background:rgba(43,26,18,.38);z-index:5;pointer-events:none}
+/* --- computador: tela de notebook com câmera + base/teclado --- */
+.mode-pc .device-frame{width:100%;padding:0;background:transparent;box-shadow:none;border:0}
+.mode-pc .device-screen{border-radius:18px 18px 4px 4px;padding:20px 12px 12px;
+  background:linear-gradient(165deg,#3A2A1E,#160D08 45%,#241509);
+  border:1px solid rgba(255,214,178,.25);
+  box-shadow:0 40px 80px rgba(43,26,18,.38),inset 0 1px 1px rgba(255,235,214,.35)}
+.mode-pc .laptop-cam{display:flex;position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:5}
+.mode-pc .laptop-cam i{width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#7FB2E8,#1B2A44 55%,#05080F);box-shadow:0 0 0 2px rgba(255,255,255,.08)}
+.mode-pc .browser-bar{border-radius:10px 10px 0 0}
+.mode-pc .mini{border-radius:0 0 8px 8px}
+.mode-pc .laptop-base{display:block;position:relative;height:20px;width:104%;margin-left:-2%;
+  background:linear-gradient(180deg,#6B4B32,#3A2418 45%,#1D110A);
+  clip-path:polygon(1.6% 0,98.4% 0,100% 100%,0 100%);
+  border-radius:0 0 16px 16px;box-shadow:0 26px 44px rgba(43,26,18,.35)}
+.mode-pc .laptop-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:120px;height:7px;background:rgba(0,0,0,.38);border-radius:0 0 12px 12px}
+/* tela toda: moldura do aparelho escolhido, grande e centrada */
+.preview-stage.is-full.mode-phone .device-frame{width:min(412px,94vw)}
+.preview-stage.is-full.mode-pc .device-frame{width:min(1160px,96vw)}
+.preview-stage.is-full .mini{max-height:calc(100dvh - 170px);overflow-y:auto}
+.preview-stage.is-full.mode-pc .mini{max-height:calc(100dvh - 215px)}
+/* imagens IA na prévia */
+.mini-hero-wrap{position:relative;display:block}
+.mini-hero-wrap .mini-hero{margin-top:18px}
+.mode-pc .mini-hero-wrap .mini-hero{margin-top:0;height:262px}
+.ai-tag{position:absolute;left:10px;bottom:10px;z-index:3;background:rgba(20,12,7,.74);color:#FFF6EC;
+  font-size:.66rem;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
+.mini-cards div{position:relative;overflow:hidden;padding:0;min-height:74px}
+.mini-cards div img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mini-cards div span{position:relative;z-index:2;display:block;width:100%;padding:20px 9px 8px;
+  background:linear-gradient(180deg,transparent,rgba(16,9,5,.78));color:#fff}
+.mode-pc .mini-cards div{min-height:96px}
+/* celular de quem acessa: molduras cabendo, prévia sticky */
+@media(max-width:920px){
+  .mode-phone .device-frame{width:min(256px,76vw);padding:9px;border-radius:42px}
+  .mode-phone .device-screen{border-radius:34px}
+  .mode-phone .phone-notch{width:82px;height:21px;top:8px}
+  .mode-phone .mini{padding:42px 15px 26px;max-height:228px}
+  .mode-pc .device-screen{padding:16px 7px 7px;border-radius:14px 14px 3px 3px}
+  .mode-pc .laptop-base{height:14px}
+  .mode-pc .mini{max-height:228px}
+  .mini-cards div{min-height:52px}
+  .preview-stage.is-full .mini{max-height:calc(100dvh - 150px)}
+  .preview-stage.is-full.mode-pc .mini{max-height:calc(100dvh - 185px)}
+}
+.mode-pc .laptop-base{height:26px}
+.mode-pc .mini-gallery{grid-template-columns:repeat(3,1fr)}
+.mode-pc .mini-gallery img{height:78px}
+@media(max-width:920px){.mode-pc .laptop-base{height:16px}.mode-pc .mini-gallery img{height:52px}}

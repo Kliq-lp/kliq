@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kliq — Sites que transformam visitas em agendamentos</title>
 <meta name="description" content="A Kliq cria landing pages premium para clínicas, advogados, fotógrafos e negócios locais. Monte o seu site aqui e receba um protótipo personalizado.">
-<link rel="icon" href="favicon.svg?v=5">
+<link rel="icon" href="favicon.svg?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
 <style id="kliq-critical">
@@ -29,9 +29,10 @@
 .mini-foot{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1.5px solid rgba(127,127,127,.25);font-size:.78rem}
 .thumb{position:relative;overflow:hidden}
 .thumb img{width:100%;display:block}
+.device-frame{position:relative}.device-screen{position:relative;overflow:hidden}.side-btn,.laptop-base,.laptop-cam,.home-bar{display:none}.mode-phone .side-btn{display:block;position:absolute;width:4px;border-radius:3px;background:#3A2418}.mode-pc .laptop-base{display:block}.mode-pc .laptop-cam{display:flex}.mode-phone .home-bar{display:block}.ai-tag{position:absolute;left:10px;bottom:10px;background:rgba(20,12,7,.72);color:#FFF6EC;font-size:.66rem;font-weight:700;padding:4px 10px;border-radius:999px}.mini-hero-wrap{position:relative;display:block}
 .thumb-label{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 14px;background:linear-gradient(180deg,transparent,rgba(18,10,5,.82));color:#fff}
 </style>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -74,7 +75,7 @@
     </div>
   </div>
   <div class="hero-media reveal">
-    <img src="hero.webp?v=5" alt="Site premium em notebook e celular" fetchpriority="high">
+    <img src="hero.webp?v=6" alt="Site premium em notebook e celular" fetchpriority="high">
     <div class="float-card fc1">💬 Novo agendamento<small>pelo WhatsApp, direto do site</small></div>
     <div class="float-card fc2">⭐⭐⭐⭐⭐<small>“Ficou muito bonito”</small></div>
   </div>
@@ -153,7 +154,7 @@
         <!-- PASSO 5 IMAGENS -->
         <div class="bstep" data-step="5">
           <h3>Suas imagens 📸</h3>
-          <p class="hint">Suba a logo, a foto principal e fotos do seu trabalho. Elas entram na prévia e vão junto no envio pra Kliq, pra usarmos no seu site. Sem imagens? Sem problema — a Kliq usa fundos bonitos gerados.</p>
+          <p class="hint">Suba a logo, a foto principal e fotos do seu trabalho. Elas entram na prévia e vão junto no envio pra Kliq, pra usarmos no seu site. Sem imagens? Sem problema — entram imagens de referência geradas por IA do seu ramo, e você troca pelas suas depois.</p>
           <div class="uploads">
             <div class="upload-box">
               <b>Logo</b><small>PNG ou JPG · vai como <code>logo.png</code></small>
@@ -211,8 +212,11 @@
         <div class="preview-stage mode-phone" id="previewStage">
           <button type="button" class="pv-close" id="pvClose" aria-label="Fechar tela toda">✕ Fechar</button>
           <div class="device-frame">
+            <span class="side-btn sb-vol1" aria-hidden="true"></span><span class="side-btn sb-vol2" aria-hidden="true"></span><span class="side-btn sb-power" aria-hidden="true"></span>
+            <div class="device-screen">
+            <div class="laptop-cam" aria-hidden="true"><i></i></div>
             <div class="browser-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="url-pill" id="pvUrl">seunegocio.com.br</span><span class="browser-ico">↻</span></div>
-            <div class="phone-notch"></div>
+            <div class="phone-notch" aria-hidden="true"><i class="notch-cam"></i></div>
             <div class="mini" id="miniSite">
               <div class="mini-nav"><span class="mini-brand"><img id="miniLogo" alt="" hidden><strong id="miniName">Seu Negócio</strong></span><span class="mini-links"><span>Início</span><span>Serviços</span><span>Sobre</span><span>Contato</span></span><span class="mini-burger">☰</span></div>
               <div class="mini-hero-grid">
@@ -222,13 +226,16 @@
                   <p class="mini-sub" id="miniSub">Atendimento personalizado em Campinas. Agende pelo WhatsApp em menos de 1 minuto.</p>
                   <span class="mini-cta">Agendar pelo WhatsApp</span>
                 </div>
-                <img id="miniHero" class="mini-hero" alt="" hidden>
+                <span class="mini-hero-wrap"><img id="miniHero" class="mini-hero" alt="" hidden><span class="ai-tag" id="miniAiTag" hidden>imagem de referência (IA)</span></span>
               </div>
               <div class="mini-gallery" id="miniGallery"></div>
               <div class="mini-cards" id="miniCards"></div>
               <div class="mini-sections" id="miniSections"></div>
               <div class="mini-foot"><strong id="miniFootName">Seu Negócio</strong><span>Feito com a Kliq · Agende pelo WhatsApp</span></div>
             </div>
+            <span class="home-bar" aria-hidden="true"></span>
+            </div>
+            <div class="laptop-base" aria-hidden="true"><span class="laptop-notch"></span></div>
           </div>
         </div>
         <p class="preview-note">Prévia da base do seu site. A versão final é ajustada pela Kliq com você antes de publicar.</p>
@@ -334,18 +341,18 @@
 </a>
 <script>
 /* Anti-cache: se CSS/JS antigos vierem do cache, recarrega UMA vez com versão nova */
-window.__kliqExpected=5;
+window.__kliqExpected=6;
 window.addEventListener('load',function(){
   setTimeout(function(){
     var cssV=getComputedStyle(document.documentElement).getPropertyValue('--kliq-v').trim();
-    var ok=(window.__kliqVersion===window.__kliqExpected)&&(cssV==='5');
-    if(!ok&&!sessionStorage.getItem('kliq-v5-reload')){
-      sessionStorage.setItem('kliq-v5-reload','1');
-      var u=new URL(location.href);u.searchParams.set('v','5-'+Date.now());location.replace(u.toString());
+    var ok=(window.__kliqVersion===window.__kliqExpected)&&(cssV==='6');
+    if(!ok&&!sessionStorage.getItem('kliq-v6-reload')){
+      sessionStorage.setItem('kliq-v6-reload','1');
+      var u=new URL(location.href);u.searchParams.set('v','6-'+Date.now());location.replace(u.toString());
     }
   },350);
 });
 </script>
-<script src="script.js?v=5"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>

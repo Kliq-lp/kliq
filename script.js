@@ -89,6 +89,18 @@ $('#moodOptions').innerHTML=MOODS.map(m=>`<button type="button" class="opt${m===
 $('#sectionOptions').innerHTML=SECTIONS.map(s=>`<label class="check"><input type="checkbox" value="${s.id}" ${state.sections.has(s.id)?'checked':''}><span>${s.label}<small>${s.desc}</small></span></label>`).join('');
 
 function niche(){return NICHES.find(n=>n.id===state.niche)}
+/* imagens de referencia geradas por IA por nicho (fallback quando o cliente nao sobe) */
+function aiSrc(kind,i){const id=state.niche||'outro';return kind==='hero'?`ia-${id}-hero.webp?v=6`:`ia-${id}-${i}.webp?v=6`}
+function effectiveImages(){
+  // por posicao: imagem do cliente se enviou, senao IA de referencia do ramo
+  const list=[];
+  if(state.images.logo)list.push({name:'logo.png',origin:'cliente'});
+  list.push({name:'hero.jpg',origin:state.images.hero?'cliente':'IA (referencia)'});
+  const total=Math.max(3,state.images.gallery.length);
+  for(let i=0;i<total;i++)list.push({name:`foto${i+1}.jpg`,origin:state.images.gallery[i]?'cliente':'IA (referencia)'});
+  return list;
+}
+function imageOriginLine(){return effectiveImages().map(i=>`${i.name} (${i.origin})`).join(', ')}
 function updatePreview(){
   const n=niche(), name=$('#fName').value.trim(), city=$('#fCity').value.trim();
   $('#miniName').textContent=name||'Seu Negócio';
@@ -97,7 +109,9 @@ function updatePreview(){
   $('#miniNiche').textContent=(n?n.label:'Seu ramo').toUpperCase();
   $('#miniHeadline').textContent=n?n.headline:'Seu negócio, do seu jeito.';
   $('#miniSub').textContent=`Atendimento personalizado${city?' em '+city.split('–')[0].split('-')[0].trim():''}. Agende pelo WhatsApp em menos de 1 minuto.`;
-  $('#miniCards').innerHTML=(n?n.cards:['Serviços','Sobre','Contato']).map(c=>`<div>${c}</div>`).join('');
+  $('#miniCards').innerHTML=(n?n.cards:['Serviços','Sobre','Contato']).map((c,i)=>{
+    const src=state.images.gallery[i]?state.images.gallery[i].url:aiSrc('gal',i+1);
+    return `<div><img src="${src}" alt="" loading="lazy"><span>${c}</span></div>`}).join('');
   $('#miniSections').innerHTML=SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>`<span>${s.label}</span>`).join('');
   const p=state.palette, mini=$('#miniSite');
   mini.style.setProperty('--p-bg',p.bg);mini.style.setProperty('--p-main',p.main);
@@ -164,7 +178,7 @@ function buildMessage(){
    '- Meu WhatsApp: '+$('#fWhats').value.trim(),
    '- Estilo: '+state.palette.label+' / clima '+state.mood.toLowerCase(),
    '- Secoes: '+secs,
-   '- Imagens que enviei: '+(imgs.length?imgs.join(', '):'nenhuma (usar fundos gerados)'),
+   '- Imagens: '+imageOriginLine(),
    '- Anexo: arquivo com a base do site e minhas imagens (HTML, CSS, JS e imagens).',
    extra?'\nO que quero a mais:\n'+extra:'',
    '\nSei que isso e a base: voce finaliza, me mostra o prototipo pra aprovar e publica. Obrigado!'
@@ -177,7 +191,7 @@ function renderSummary(){
    'Cidade: '+$('#fCity').value.trim()+' | WhatsApp: '+$('#fWhats').value.trim()+'\n'+
    'Estilo: '+state.palette.label+' / '+state.mood+'\n'+
    'Secoes: '+SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>s.label).join(', ')+'\n'+
-   'Imagens: '+(imageList().join(', ')||'nenhuma - fundos gerados');
+   'Imagens: '+imageOriginLine();
 }
 updatePreview();showStep(1);
 
@@ -236,7 +250,7 @@ async function handleUpload(kind,files){
     }
     renderThumbs();updatePreviewImages();
     const total=imageList().length;
-    setUploadStatus(total?`${total} imagem(ns) pronta(s): ${imageList().join(', ')} - vao junto no envio pra Kliq.`:'As imagens são reduzidas automaticamente no seu aparelho, pra o ZIP não ficar pesado.');
+    setUploadStatus(total?`${total} imagem(ns) sua(s) pronta(s): ${imageList().join(', ')} - vao junto no envio pra Kliq. O que faltar entra como imagem de referencia (IA) do seu ramo.`:'Sem imagem sua? Entram imagens de referencia geradas por IA do seu ramo, pra voce trocar depois.');
     if(step===6)renderSummary();
   }catch(err){setUploadStatus('Ops: '+(err.message||'Algo deu errado com a imagem. Tente outra.'))}
 }
@@ -252,15 +266,24 @@ function renderThumbs(){
     if(kind==='gallery'){URL.revokeObjectURL(state.images.gallery[idx].url);state.images.gallery.splice(idx,1)}
     else{URL.revokeObjectURL(state.images[kind].url);state.images[kind]=null}
     renderThumbs();updatePreviewImages();
-    setUploadStatus(imageList().length?`Restaram: ${imageList().join(', ')}`:'Nenhuma imagem — usaremos fundos bonitos gerados.');
+    setUploadStatus(imageList().length?`Restaram: ${imageList().join(', ')}`:'Nenhuma imagem sua — entram imagens de referencia (IA) do seu ramo.');
   });
 }
 function updatePreviewImages(){
-  const logo=$('#miniLogo'),hero=$('#miniHero'),gal=$('#miniGallery');
+  const logo=$('#miniLogo'),hero=$('#miniHero'),gal=$('#miniGallery'),tag=$('#miniAiTag');
   if(!logo)return;
   if(state.images.logo){logo.src=state.images.logo.url;logo.hidden=false}else logo.hidden=true;
-  if(state.images.hero){hero.src=state.images.hero.url;hero.hidden=false}else hero.hidden=true;
-  gal.innerHTML=state.images.gallery.slice(0,8).map(g=>`<img src="${g.url}" alt="">`).join('');
+  const heroIsAi=!state.images.hero;
+  hero.src=heroIsAi?aiSrc('hero'):state.images.hero.url;hero.hidden=false;
+  if(tag)tag.hidden=!heroIsAi;
+  const galSrcs=[];
+  const total=Math.max(3,state.images.gallery.length);
+  for(let i=0;i<Math.min(8,total);i++)galSrcs.push(state.images.gallery[i]?state.images.gallery[i].url:aiSrc('gal',i+1));
+  gal.innerHTML=galSrcs.map(s=>`<img src="${s}" alt="" loading="lazy">`).join('');
+  // cards de servico acompanham as imagens efetivas
+  const n=niche();
+  const cardsEl=$('#miniCards');
+  if(cardsEl&&n)cardsEl.innerHTML=n.cards.map((c,i)=>`<div><img src="${galSrcs[i]||aiSrc('gal',i+1)}" alt="" loading="lazy"><span>${c}</span></div>`).join('');
 }
 $('#upLogo').addEventListener('change',e=>{handleUpload('logo',e.target.files);e.target.value=''});
 $('#upHero').addEventListener('change',e=>{handleUpload('hero',e.target.files);e.target.value=''});
@@ -329,8 +352,8 @@ function generateClientSite(){
   const wa=clientWhats();
   const waLink=msg=>`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
   const ctaMsg=`Olá! Vi o site de ${name} e quero mais informações.`;
-  const hasLogo=!!state.images.logo, hasHero=!!state.images.hero;
-  const gallery=state.images.gallery.map((_,i)=>`foto${i+1}.jpg`);
+  const hasLogo=!!state.images.logo, hasHero=true; // hero do cliente ou IA de referencia
+  const gallery=Array.from({length:Math.max(3,state.images.gallery.length)},(_,i)=>`foto${i+1}.jpg`);
   const secs=state.sections;
   const grad=`linear-gradient(150deg,${p.accent},${p.main})`;
   const initial=esc((name.trim()[0]||'S').toUpperCase());
@@ -654,7 +677,8 @@ O QUE TEM NESTE ZIP
 - style.css    -> o visual (cores ${state.palette.label}, clima ${state.mood})
 - script.js    -> animações, formulários e botões de WhatsApp
 - favicon.svg  -> ícone da aba do navegador
-${imageList().length?imageList().map(i=>'- '+i).join('\n'):'- (sem imagens do cliente: o site usa fundos gerados)'}
+${effectiveImages().map(i=>'- '+i.name+'  ['+i.origin+']').join('\n')}
+(imagens marcadas IA sao referencia gerada: troque pelas fotos reais do cliente mantendo os nomes)
 
 DADOS DO PEDIDO
 - Negócio: ${site.name}
@@ -675,7 +699,7 @@ mantendo os mesmos nomes (logo.png, hero.jpg, foto1.jpg...).
 `;
   const initial=esc((site.name.trim()[0]||'S').toUpperCase());
   const favicon=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${state.palette.main}"/><text x="32" y="44" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">${initial}</text></svg>`;
-  const briefing=buildMessage()+'\n\n---\nArquivo gerado pelo montador Kliq: base do site + imagens do cliente. A Kliq finaliza e publica apos aprovacao.\n';
+  const briefing=buildMessage()+'\n\n---\nArquivo gerado pelo montador Kliq: base do site + imagens (cliente e/ou IA de referencia, marcadas acima). A Kliq finaliza e publica apos aprovacao.\n';
   const files=[
     {name:'briefing.txt',data:enc.encode(briefing)},
     {name:'index.html',data:enc.encode(site.html)},
@@ -685,9 +709,21 @@ mantendo os mesmos nomes (logo.png, hero.jpg, foto1.jpg...).
     {name:'README.txt',data:enc.encode(readme)},
   ];
   if(state.images.logo)files.push({name:'logo.png',data:new Uint8Array(await state.images.logo.blob.arrayBuffer())});
-  if(state.images.hero)files.push({name:'hero.jpg',data:new Uint8Array(await state.images.hero.blob.arrayBuffer())});
-  for(let i=0;i<state.images.gallery.length;i++)
-    files.push({name:`foto${i+1}.jpg`,data:new Uint8Array(await state.images.gallery[i].blob.arrayBuffer())});
+  // hero/galeria: foto do cliente se enviou; senao imagem IA do ramo convertida p/ jpg
+  async function aiJpegBytes(src,maxSide){
+    const resp=await fetch(src);if(!resp.ok)throw new Error('imagem IA nao carregou: '+src);
+    const blob=await resp.blob();
+    const jpg=await compressImage(new File([blob],'ia.webp',{type:blob.type||'image/webp'}),maxSide,'image/jpeg',0.85);
+    return new Uint8Array(await jpg.arrayBuffer());
+  }
+  files.push({name:'hero.jpg',data:state.images.hero
+    ?new Uint8Array(await state.images.hero.blob.arrayBuffer())
+    :await aiJpegBytes(aiSrc('hero'),1400)});
+  const galTotal=Math.max(3,state.images.gallery.length);
+  for(let i=0;i<galTotal;i++)
+    files.push({name:`foto${i+1}.jpg`,data:state.images.gallery[i]
+      ?new Uint8Array(await state.images.gallery[i].blob.arrayBuffer())
+      :await aiJpegBytes(aiSrc('gal',i+1),1000)});
   const blob=makeZipBlob(files);
   return {blob,fileName:`site-${slugify(site.name)}.zip`,files:files.map(f=>f.name)};
 }

@@ -1,4 +1,4 @@
-window.__kliqVersion=16;
+window.__kliqVersion=17;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -21,7 +21,7 @@ $('#modelGrid').innerHTML=MODELS.map(m=>{
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=16" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=17" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
@@ -114,18 +114,18 @@ function moodCopy(){
 }
 
 const SECTIONS=[
- {id:'servicos',label:'Serviços',desc:'o que você oferece'},
- {id:'antesdepois',label:'Antes e depois',desc:'resultados reais'},
- {id:'agendamento',label:'Agendamento',desc:'horário pelo WhatsApp'},
- {id:'depoimentos',label:'Depoimentos',desc:'prova social'},
- {id:'precos',label:'Preços / pacotes',desc:'valores claros'},
- {id:'faq',label:'Perguntas frequentes',desc:'tira dúvidas'},
- {id:'mapa',label:'Mapa e endereço',desc:'como chegar'},
- {id:'galeria',label:'Galeria de fotos',desc:'seu espaço/trabalho'},
- {id:'loja',label:'Loja / catálogo',desc:'produtos à venda'},
- {id:'formulario',label:'Formulário inteligente',desc:'triagem de clientes'},
+ {id:'servicos',label:'Serviços',desc:'o que você oferece',group:'essencial',hue:'#F26B2A',icon:'<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'},
+ {id:'agendamento',label:'Agendamento',desc:'horário pelo WhatsApp',group:'essencial',hue:'#2E9E6B',icon:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/>'},
+ {id:'depoimentos',label:'Depoimentos',desc:'prova social que vende',group:'essencial',hue:'#E8A13C',icon:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>'},
+ {id:'galeria',label:'Galeria de fotos',desc:'seu espaço e seu trabalho',group:'essencial',hue:'#7C6BD9',icon:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 3 3 3-3 5 5"/>'},
+ {id:'antesdepois',label:'Antes e depois',desc:'resultados reais',group:'extra',hue:'#D96BA0',icon:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M12 9l-2.5 3L12 15M12 9l2.5 3L12 15"/>'},
+ {id:'precos',label:'Preços / pacotes',desc:'valores claros, sem mistério',group:'extra',hue:'#2E8FB8',icon:'<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8" cy="8" r="1.6"/>'},
+ {id:'faq',label:'Perguntas frequentes',desc:'tira dúvidas antes do clique',group:'extra',hue:'#5B8C5A',icon:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.6 2.6 0 1 1 12 13v1.5M12 17.5h.01"/>'},
+ {id:'mapa',label:'Mapa e endereço',desc:'como chegar até você',group:'extra',hue:'#C25E3A',icon:'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>'},
+ {id:'loja',label:'Loja / catálogo',desc:'produtos à venda',group:'extra',hue:'#8A6D3B',icon:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/>'},
+ {id:'formulario',label:'Formulário inteligente',desc:'triagem de clientes',group:'extra',hue:'#4A6FA5',icon:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/>'},
 ];
-const state={niche:null,palette:{...PALETTES[0]},paletteCustom:false,font:FONTS[0],mood:'Elegante',sections:new Set(['servicos','agendamento','depoimentos']),images:{logo:null},photos:[]};
+const state={niche:null,palette:{...PALETTES[0]},paletteCustom:false,font:FONTS[0],mood:'Elegante',sections:new Set(['servicos','agendamento','depoimentos','galeria']),images:{logo:null},photos:[]};
 let photoSeq=0;
 let step=1;
 const STEP_TITLES=['Seu ramo','Cores e clima','Tipografia','Seções do site','Fotos e lugares','Conte pra gente','Seus dados','Confira e envie'];
@@ -143,14 +143,37 @@ function renderFonts(){
   });
 }
 $('#moodOptions').innerHTML=MOODS.map(m=>`<button type="button" class="opt${m==='Elegante'?' selected':''}" data-mood="${m}">${m}</button>`).join('');
-$('#sectionOptions').innerHTML=SECTIONS.map(s=>`<label class="check"><input type="checkbox" value="${s.id}" ${state.sections.has(s.id)?'checked':''}><span>${s.label}<small>${s.desc}</small></span></label>`).join('');
+function sectionCard(s){
+  return `<label class="check" style="--hue:${s.hue}">
+    <input type="checkbox" value="${s.id}" ${state.sections.has(s.id)?'checked':''}>
+    <span class="check-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.icon}</svg></span>
+    <span class="check-txt"><b>${s.label}</b><small>${s.desc}</small></span>
+    <span class="switch" aria-hidden="true"><i></i></span>
+  </label>`;
+}
+function renderSections(){
+  const group=(id,title,sub)=>`<div class="check-group"><div class="check-group-head"><b>${title}</b><small>${sub}</small><span></span></div><div class="checks-grid">${SECTIONS.filter(s=>s.group===id).map(sectionCard).join('')}</div></div>`;
+  $('#sectionOptions').innerHTML=
+    group('essencial','Essenciais','o que todo site que vende precisa')+
+    group('extra','Extras','ligue só se fizer sentido pra você');
+  $$('#sectionOptions input').forEach(c=>c.onchange=()=>{
+    c.checked?state.sections.add(c.value):state.sections.delete(c.value);
+    updateSectionsCount();updatePreview();applyProtoLive();
+  });
+  updateSectionsCount();
+}
+function updateSectionsCount(){
+  const el=$('#sectionsCount');if(!el)return;
+  el.textContent=state.sections.size+' de '+SECTIONS.length+' seções no seu site.';
+}
+renderSections();
 
 function niche(){return NICHES.find(n=>n.id===state.niche)}
 /* imagens de referencia geradas por IA por nicho (fallback quando o cliente nao sobe) */
 /* So 10 imagens IA no total, compartilhadas por grupo de nicho.
    A galeria/cards reutilizam a mesma foto com recortes diferentes (CSS). */
 const AI_BY_NICHE={estetica:'estetica',dentista:'estetica',advogado:'advogado',fotografo:'fotografo',petshop:'petshop',barbearia:'barbearia',psicologo:'psicologo',arquiteto:'arquiteto',personal:'personal',restaurante:'restaurante',loja:'loja',outro:'loja'};
-function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=16`}
+function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=17`}
 /* ---------- prototipo real de cada ramo (v13) ----------
    Ao escolher o ramo, a previa mostra AQUELE modelo que a Kliq ja fez,
    embutido na moldura (iframe do publicado, rolavel). A faixa por cima
@@ -366,6 +389,43 @@ function applyProtoLive(){
         :mc.headline;
     }
     if(protoSnapshot.lead)protoSnapshot.lead.el.textContent=mc.sub;
+    /* SECOES: desmarcada some do modelo, marcada volta (v17) */
+    const SECTION_KEYS={
+      servicos:['servico','servicos','tratamento','especialidade','areas','atuacao','menu','cardapio','pacote-servico'],
+      antesdepois:['antes','depois','resultado','resultados'],
+      agendamento:['agendamento','agendar','reserva','horario','agenda'],
+      depoimentos:['depoimento','depoimentos','avaliacao','avaliacoes','testemunho'],
+      precos:['preco','precos','pacote','pacotes','plano','planos','investimento','valores'],
+      faq:['faq','pergunta','perguntas','duvida','duvidas'],
+      mapa:['mapa','endereco','localizacao','visita','onde-estamos'],
+      galeria:['galeria','portfolio','trabalho','trabalhos','fotos','projetos'],
+      loja:['loja','catalogo','produto','produtos','shop'],
+      formulario:['formulario','triagem','orcamento','intake','consulta-form'],
+    };
+    const norm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const hiddenIds=new Set();
+    doc.querySelectorAll('section,[data-section]').forEach(el=>{
+      if(el.closest('.hero')||el.classList.contains('hero'))return;
+      const head=el.querySelector('h1,h2,h3');
+      const ctx=norm((el.id||'')+' '+(typeof el.className==='string'?el.className:'')+' '+(head?head.textContent:''));
+      let match=null,best=0;
+      for(const [sid,keys] of Object.entries(SECTION_KEYS)){
+        for(const k of keys){ if(ctx.includes(k)&&k.length>best){match=sid;best=k.length;} }
+      }
+      if(!match)return;
+      if(state.sections.has(match)){
+        if(el.dataset.kliqHidden){el.style.display=el.dataset.kliqDisplay||'';delete el.dataset.kliqHidden;}
+      }else{
+        if(!el.dataset.kliqHidden){el.dataset.kliqDisplay=el.style.display||'';el.dataset.kliqHidden='1';}
+        el.style.display='none';
+        if(el.id)hiddenIds.add(el.id);
+      }
+    });
+    doc.querySelectorAll('a[href^="#"]').forEach(a=>{
+      const id=a.getAttribute('href').slice(1);
+      if(id&&hiddenIds.has(id)){a.dataset.kliqHiddenLink='1';a.style.display='none';}
+      else if(a.dataset.kliqHiddenLink){a.style.display='';delete a.dataset.kliqHiddenLink;}
+    });
     protoInjected=true;
   }catch(e){protoInjected=false}
   const sub=$('#protoBandSub');
@@ -498,9 +558,7 @@ $$('#moodOptions .opt').forEach(b=>b.onclick=()=>{
   $$('#moodOptions .opt').forEach(x=>x.classList.toggle('selected',x===b));
   updatePreview();
 });
-$$('#sectionOptions input').forEach(c=>c.onchange=()=>{
-  c.checked?state.sections.add(c.value):state.sections.delete(c.value);updatePreview();
-});
+/* onchange das secoes: ver renderSections() */
 ['fName','fCity','fWhats'].forEach(id=>$('#'+id).addEventListener('input',()=>{updatePreview();if(id==='fName')renderFonts()}));
 
 function showStep(s){

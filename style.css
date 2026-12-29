@@ -883,3 +883,36 @@ body.builder-modal-open .wa-float{opacity:0;pointer-events:none}
 :root{--kliq-v:15}
 
 :root{--kliq-v:16}
+
+/* ===== v17: arte do passo de secoes ===== */
+:root{--kliq-v:17}
+.sections-hint b{color:var(--orange);white-space:nowrap}
+.checks{display:block}
+.check-group{margin-top:22px}
+.check-group:first-child{margin-top:4px}
+.check-group-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.check-group-head b{font-family:Sora,sans-serif;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brown)}
+.check-group-head small{opacity:.6;font-size:.82rem}
+.check-group-head span{flex:1;height:1px;background:linear-gradient(90deg,#EFE0CF,transparent)}
+.checks-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{position:relative;display:flex;align-items:center;gap:13px;border:1.5px solid #F0E2D2;background:#FFFDF9;border-radius:18px;padding:15px 16px;cursor:pointer;margin:0;transition:border-color .2s,background .2s,box-shadow .2s,transform .15s}
+.check:hover{transform:translateY(-1px);border-color:#E8C9A8;box-shadow:0 8px 20px rgba(43,26,18,.07)}
+.check input{position:absolute;opacity:0;pointer-events:none}
+.check-ico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--hue);background:color-mix(in srgb,var(--hue) 12%,#fff);transition:.2s;filter:saturate(.35);opacity:.65}
+.check-ico svg{width:23px;height:23px}
+.check-txt{flex:1;min-width:0}
+.check-txt b{display:block;font-size:.98rem;line-height:1.25}
+.check-txt small{display:block;font-weight:500;opacity:.62;font-size:.83rem;margin-top:2px;line-height:1.35}
+.switch{flex:none;width:42px;height:24px;border-radius:999px;background:#E9DCCB;position:relative;transition:background .2s}
+.switch i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(43,26,18,.25);transition:left .2s}
+.check:has(input:checked){border-color:color-mix(in srgb,var(--hue) 55%,#fff);background:color-mix(in srgb,var(--hue) 6%,#FFFDF9);box-shadow:0 8px 22px color-mix(in srgb,var(--hue) 16%,transparent)}
+.check:has(input:checked) .check-ico{background:var(--hue);color:#fff;filter:none;opacity:1}
+.check:has(input:checked) .switch{background:var(--hue)}
+.check:has(input:checked) .switch i{left:21px}
+.check:has(input:focus-visible){outline:2px solid var(--orange);outline-offset:2px}
+@media(max-width:640px){
+  .checks-grid{grid-template-columns:1fr;gap:10px}
+  .check{padding:13px 14px;border-radius:16px}
+  .check-ico{width:40px;height:40px;border-radius:12px}
+  .check-group-head small{display:none}
+}

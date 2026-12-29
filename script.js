@@ -1,4 +1,4 @@
-window.__kliqVersion=9;
+window.__kliqVersion=10;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -21,7 +21,7 @@ $('#modelGrid').innerHTML=MODELS.map(m=>{
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=9" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=10" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
@@ -66,6 +66,21 @@ const PALETTES=[
  {id:'preto',label:'Preto & dourado',bg:'#171310',main:'#C9A227',accent:'#E8B25C',text:'#FFF6EC'},
  {id:'lavanda',label:'Lavanda suave',bg:'#F6F3FC',main:'#5A4A8A',accent:'#9B8BD4',text:'#2E2750'},
 ];
+const FONTS=[
+ {id:'fraunces',label:'Elegante serifada',family:"'Fraunces',serif",google:'Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600',desc:'sofisticada, premium'},
+ {id:'playfair',label:'Clássica chique',family:"'Playfair Display',serif",google:'Playfair+Display:wght@600;800',desc:'luxo e tradição'},
+ {id:'sora',label:'Moderna forte',family:"'Sora',sans-serif",google:'Sora:wght@600;700;800',desc:'atual e confiante'},
+ {id:'inter',label:'Limpa minimalista',family:"'Inter',sans-serif",google:'Inter:wght@500;700;800',desc:'simples e direta'},
+ {id:'bebas',label:'Impactante',family:"'Bebas Neue',sans-serif",google:'Bebas+Neue',desc:'grande e chamativa'},
+ {id:'dancing',label:'Manuscrita charmosa',family:"'Dancing Script',cursive",google:'Dancing+Script:wght@600;700',desc:'feita à mão, acolhedora'},
+ {id:'poppins',label:'Redonda amigável',family:"'Poppins',sans-serif",google:'Poppins:wght@500;700;800',desc:'leve e simpática'},
+];
+const PHOTO_SLOTS=[
+ {id:'capa',label:'🏠 Capa',file:'hero.jpg'},
+ {id:'sobre',label:'🙋 Sobre',file:'sobre.jpg'},
+ {id:'servicos',label:'⭐ Serviços',file:null},
+ {id:'galeria',label:'🖼️ Galeria',file:null},
+];
 const MOODS=['Elegante','Moderno','Acolhedor','Ousado','Minimalista','Divertido'];
 const SECTIONS=[
  {id:'servicos',label:'Serviços',desc:'o que você oferece'},
@@ -79,12 +94,23 @@ const SECTIONS=[
  {id:'loja',label:'Loja / catálogo',desc:'produtos à venda'},
  {id:'formulario',label:'Formulário inteligente',desc:'triagem de clientes'},
 ];
-const state={niche:null,palette:PALETTES[0],mood:'Elegante',sections:new Set(['servicos','agendamento','depoimentos']),images:{logo:null,hero:null,gallery:[]}};
+const state={niche:null,palette:{...PALETTES[0]},paletteCustom:false,font:FONTS[0],mood:'Elegante',sections:new Set(['servicos','agendamento','depoimentos']),images:{logo:null},photos:[]};
+let photoSeq=0;
 let step=1;
-const STEP_TITLES=['Seu ramo','Dados do negócio','Estilo visual','Seções do site','Suas imagens','Conte pra gente'];
+const STEP_TITLES=['Seu ramo','Dados do negócio','Cores e clima','Tipografia','Seções do site','Fotos e lugares','Conte pra gente','Confira e envie'];
+const TOTAL_STEPS=8;
 
 $('#nicheOptions').innerHTML=NICHES.map(n=>`<button type="button" class="opt" data-niche="${n.id}"><span class="ico">${n.ico}</span>${n.label}</button>`).join('');
 $('#paletteOptions').innerHTML=PALETTES.map(p=>`<button type="button" class="palette${p.id==='kliq'?' selected':''}" data-palette="${p.id}"><span class="swatches"><i style="background:${p.main}"></i><i style="background:${p.accent}"></i><i style="background:${p.bg}"></i></span>${p.label}</button>`).join('');
+function renderFonts(){
+  const name=($('#fName').value.trim()||'Seu Negócio');
+  $('#fontOptions').innerHTML=FONTS.map(f=>`<button type="button" class="font-opt${state.font.id===f.id?' selected':''}" data-font="${f.id}"><span class="font-sample" style="font-family:${f.family}">${name.replace(/</g,'&lt;')}</span><span class="font-meta"><b>${f.label}</b><small>${f.desc}</small></span></button>`).join('');
+  $$('#fontOptions .font-opt').forEach(b=>b.onclick=()=>{
+    state.font=FONTS.find(f=>f.id===b.dataset.font);
+    $$('#fontOptions .font-opt').forEach(x=>x.classList.toggle('selected',x===b));
+    updatePreview();
+  });
+}
 $('#moodOptions').innerHTML=MOODS.map(m=>`<button type="button" class="opt${m==='Elegante'?' selected':''}" data-mood="${m}">${m}</button>`).join('');
 $('#sectionOptions').innerHTML=SECTIONS.map(s=>`<label class="check"><input type="checkbox" value="${s.id}" ${state.sections.has(s.id)?'checked':''}><span>${s.label}<small>${s.desc}</small></span></label>`).join('');
 
@@ -93,17 +119,35 @@ function niche(){return NICHES.find(n=>n.id===state.niche)}
 /* So 10 imagens IA no total, compartilhadas por grupo de nicho.
    A galeria/cards reutilizam a mesma foto com recortes diferentes (CSS). */
 const AI_BY_NICHE={estetica:'estetica',dentista:'estetica',advogado:'advogado',fotografo:'fotografo',petshop:'petshop',barbearia:'barbearia',psicologo:'psicologo',arquiteto:'arquiteto',personal:'personal',restaurante:'restaurante',loja:'loja',outro:'loja'};
-function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=9`}
+function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=10`}
+function photosIn(slot){return state.photos.filter(p=>p.slot===slot)}
+function photoFileNames(){
+  // nome do arquivo de cada foto conforme o lugar escolhido
+  const counters={servicos:0,galeria:0};const map=new Map();
+  for(const p of state.photos){
+    if(p.slot==='capa')map.set(p.id,'hero.jpg');
+    else if(p.slot==='sobre')map.set(p.id,'sobre.jpg');
+    else if(p.slot==='servicos')map.set(p.id,`servico${++counters.servicos}.jpg`);
+    else map.set(p.id,`foto${++counters.galeria}.jpg`);
+  }
+  return map;
+}
 function effectiveImages(){
-  // por posicao: imagem do cliente se enviou, senao IA de referencia do ramo
-  const list=[];
-  if(state.images.logo)list.push({name:'logo.png',origin:'cliente'});
-  list.push({name:'hero.jpg',origin:state.images.hero?'cliente':'IA (referencia)'});
-  const total=Math.max(1,state.images.gallery.length);
-  for(let i=0;i<total;i++)list.push({name:`foto${i+1}.jpg`,origin:state.images.gallery[i]?'cliente':'IA (referencia)'});
+  const list=[];const names=photoFileNames();
+  if(state.images.logo)list.push({name:'logo.png',origin:'cliente',slot:'logo'});
+  const capa=photosIn('capa')[0];
+  list.push({name:'hero.jpg',origin:capa?'cliente':'IA (referencia)',slot:'capa'});
+  const sobre=photosIn('sobre')[0];
+  list.push({name:'sobre.jpg',origin:sobre?'cliente':'IA (referencia)',slot:'sobre'});
+  const serv=photosIn('servicos');
+  if(serv.length)serv.forEach(p=>list.push({name:names.get(p.id),origin:'cliente',slot:'servicos'}));
+  else list.push({name:'servico1.jpg',origin:'IA (referencia)',slot:'servicos'});
+  const gal=photosIn('galeria');
+  if(gal.length)gal.forEach(p=>list.push({name:names.get(p.id),origin:'cliente',slot:'galeria'}));
+  else list.push({name:'foto1.jpg',origin:'IA (referencia)',slot:'galeria'});
   return list;
 }
-function imageOriginLine(){return effectiveImages().map(i=>`${i.name} (${i.origin})`).join(', ')}
+function imageOriginLine(){return effectiveImages().map(i=>`${i.name} [${i.slot}] (${i.origin})`).join(', ')}
 function updatePreview(){
   const n=niche(), name=$('#fName').value.trim(), city=$('#fCity').value.trim();
   $('#miniName').textContent=name||'Seu Negócio';
@@ -112,24 +156,42 @@ function updatePreview(){
   $('#miniNiche').textContent=(n?n.label:'Seu ramo').toUpperCase();
   $('#miniHeadline').textContent=n?n.headline:'Seu negócio, do seu jeito.';
   $('#miniSub').textContent=`Atendimento personalizado${city?' em '+city.split('–')[0].split('-')[0].trim():''}. Agende pelo WhatsApp em menos de 1 minuto.`;
+  const servPhotos=photosIn('servicos');
   $('#miniCards').innerHTML=(n?n.cards:['Serviços','Sobre','Contato']).map((c,i)=>{
-    const src=state.images.gallery[i]?state.images.gallery[i].url:(i===0?aiSrc('gal',1):null);
+    const src=servPhotos[i]?servPhotos[i].url:(i===0&&!servPhotos.length?aiSrc('gal',1):null);
     return src?`<div><img src="${src}" alt="" loading="lazy"><span>${c}</span></div>`:`<div><span>${c}</span></div>`}).join('');
   $('#miniSections').innerHTML=SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>`<span>${s.label}</span>`).join('');
   const p=state.palette, mini=$('#miniSite');
   mini.style.setProperty('--p-bg',p.bg);mini.style.setProperty('--p-main',p.main);
-  mini.style.setProperty('--p-accent',p.accent);mini.style.setProperty('--p-text',p.text);updatePreviewImages();
+  mini.style.setProperty('--p-accent',p.accent);mini.style.setProperty('--p-text',p.text);mini.style.setProperty('--p-font',state.font.family);updatePreviewImages();
 }
 $$('#nicheOptions .opt').forEach(b=>b.onclick=()=>{
   state.niche=b.dataset.niche;
   $$('#nicheOptions .opt').forEach(x=>x.classList.toggle('selected',x===b));
   $('#builderError').textContent='';updatePreview();
 });
+function luminance(hex){const c=hex.replace('#','');const r=parseInt(c.substr(0,2),16)/255,g=parseInt(c.substr(2,2),16)/255,b=parseInt(c.substr(4,2),16)/255;return .2126*r+.7152*g+.0722*b}
+function syncColorInputs(){
+  const map={cpMain:state.palette.main,cpAccent:state.palette.accent,cpBg:state.palette.bg};
+  for(const [id,val] of Object.entries(map)){const el=$('#'+id);if(el)el.value=val;const hx=$('#'+id+'Hex');if(hx)hx.textContent=val.toUpperCase()}
+}
 $$('#paletteOptions .palette').forEach(b=>b.onclick=()=>{
-  state.palette=PALETTES.find(p=>p.id===b.dataset.palette);
+  state.palette={...PALETTES.find(p=>p.id===b.dataset.palette)};state.paletteCustom=false;
   $$('#paletteOptions .palette').forEach(x=>x.classList.toggle('selected',x===b));
-  updatePreview();
+  syncColorInputs();updatePreview();
 });
+[['cpMain','main'],['cpAccent','accent'],['cpBg','bg']].forEach(([id,key])=>{
+  const el=$('#'+id);if(!el)return;
+  el.addEventListener('input',()=>{
+    state.palette[key]=el.value;state.paletteCustom=true;
+    state.palette.label='Paleta própria do cliente';
+    state.palette.text=luminance(state.palette.bg)>.55?'#241A14':'#FFF6EC';
+    $$('#paletteOptions .palette').forEach(x=>x.classList.remove('selected'));
+    const hx=$('#'+id+'Hex');if(hx)hx.textContent=el.value.toUpperCase();
+    updatePreview();
+  });
+});
+syncColorInputs();
 $$('#moodOptions .opt').forEach(b=>b.onclick=()=>{
   state.mood=b.dataset.mood;
   $$('#moodOptions .opt').forEach(x=>x.classList.toggle('selected',x===b));
@@ -137,18 +199,19 @@ $$('#moodOptions .opt').forEach(b=>b.onclick=()=>{
 $$('#sectionOptions input').forEach(c=>c.onchange=()=>{
   c.checked?state.sections.add(c.value):state.sections.delete(c.value);updatePreview();
 });
-['fName','fCity'].forEach(id=>$('#'+id).addEventListener('input',updatePreview));
+['fName','fCity'].forEach(id=>$('#'+id).addEventListener('input',()=>{updatePreview();if(id==='fName')renderFonts()}));
 
 function showStep(s){
-  step=Math.min(6,Math.max(1,s));
+  step=Math.min(TOTAL_STEPS,Math.max(1,s));
   $$('.bstep').forEach(el=>el.classList.toggle('active',+el.dataset.step===step));
-  $('#progressBar').style.width=(step/6*100)+'%';
-  $('#stepLabel').textContent=`Passo ${step} de 6 · ${STEP_TITLES[step-1]}`;
+  $('#progressBar').style.width=(step/TOTAL_STEPS*100)+'%';
+  $('#stepLabel').textContent=`Passo ${step} de ${TOTAL_STEPS} · ${STEP_TITLES[step-1]}`;
   $('#btnBack').style.display=step===1?'none':'';
-  $('#btnNext').hidden=step===6;
-  $('#sendRow').hidden=step!==6;
+  $('#btnNext').hidden=step===TOTAL_STEPS;
+  $('#sendRow').hidden=step!==TOTAL_STEPS;
   $('#builderError').textContent='';
-  if(step===6)renderSummary();
+  if(step===TOTAL_STEPS)renderSummary();
+  if(step===4)renderFonts();
 }
 function validate(){
   if(step===1&&!state.niche)return 'Escolha o seu ramo pra continuar.';
@@ -157,7 +220,8 @@ function validate(){
     if(!$('#fCity').value.trim())return 'Qual é a cidade do negócio?';
     if($('#fWhats').value.replace(/\D/g,'').length<10)return 'Confira o WhatsApp com DDD — é ele que vai nos botões do site.';
   }
-  if(step===4&&state.sections.size===0)return 'Escolha pelo menos uma seção pro seu site.';
+  if(step===5&&state.sections.size===0)return 'Escolha pelo menos uma seção pro seu site.';
+  if(step===7&&!$('#fSender').value.trim())return 'So falta o seu nome pra gente te chamar direito.';
   return '';
 }
 function scrollStepIntoView(){
@@ -185,7 +249,8 @@ function buildMessage(){
    '- Ramo: '+(n?n.label:'-'),
    '- Cidade: '+$('#fCity').value.trim(),
    '- Meu WhatsApp: '+$('#fWhats').value.trim(),
-   '- Estilo: '+state.palette.label+' / clima '+state.mood.toLowerCase(),
+   '- Cores: '+state.palette.label+' (principal '+state.palette.main+', destaque '+state.palette.accent+', fundo '+state.palette.bg+') / clima '+state.mood.toLowerCase(),
+   '- Tipografia: '+state.font.label,
    '- Secoes: '+secs,
    '- Imagens: '+imageOriginLine(),
    '- Anexo: arquivo com a base do site e minhas imagens (HTML, CSS, JS e imagens).',
@@ -198,21 +263,16 @@ function renderSummary(){
   $('#summary').textContent=
    'Negocio: '+($('#fName').value.trim()||'Seu negocio')+' - '+(n?n.label:'')+'\n'+
    'Cidade: '+$('#fCity').value.trim()+' | WhatsApp: '+$('#fWhats').value.trim()+'\n'+
-   'Estilo: '+state.palette.label+' / '+state.mood+'\n'+
+   'Cores: '+state.palette.label+' '+state.palette.main+' / '+state.palette.accent+' / '+state.palette.bg+' · '+state.mood+'\n'+
+   'Tipografia: '+state.font.label+'\n'+
    'Secoes: '+SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>s.label).join(', ')+'\n'+
    'Imagens: '+imageOriginLine();
 }
-updatePreview();showStep(1);
+renderFonts();updatePreview();showStep(1);
 
-/* ---------- upload de imagens do cliente ---------- */
-const MAX_GALLERY=8;
-function imageList(){
-  const list=[];
-  if(state.images.logo)list.push('logo.png');
-  if(state.images.hero)list.push('hero.jpg');
-  state.images.gallery.forEach((_,i)=>list.push(`foto${i+1}.jpg`));
-  return list;
-}
+/* ---------- upload de fotos com posicao ---------- */
+const MAX_PHOTOS=10;
+function imageList(){return effectiveImages().filter(i=>i.origin==='cliente').map(i=>i.name)}
 function setUploadStatus(t){const el=$('#uploadStatus');if(el)el.textContent=t}
 async function compressImage(file,maxSide,type,quality){
   let bmp;
@@ -232,71 +292,98 @@ async function compressImage(file,maxSide,type,quality){
   if(!blob)throw new Error('Não consegui processar essa imagem.');
   return blob;
 }
+function defaultSlot(){
+  if(!photosIn('capa').length)return 'capa';
+  if(!photosIn('sobre').length)return 'sobre';
+  return 'galeria';
+}
 async function handleUpload(kind,files){
   const list=[...files].filter(f=>f.type.startsWith('image/'));
   if(!list.length){setUploadStatus('Selecione arquivos de imagem (JPG, PNG, WEBP…).');return}
   setUploadStatus('Preparando suas imagens…');
   try{
-    if(kind==='logo'||kind==='hero'){
+    if(kind==='logo'){
       const f=list[0];
       if(f.size>15*1024*1024)throw new Error('Imagem muito grande (máx. 15 MB).');
-      const blob=kind==='logo'
-        ? await compressImage(f,600,'image/png')
-        : await compressImage(f,1600,'image/jpeg',0.82);
-      const old=state.images[kind];if(old)URL.revokeObjectURL(old.url);
-      state.images[kind]={blob,url:URL.createObjectURL(blob),name:kind==='logo'?'logo.png':'hero.jpg'};
+      const blob=await compressImage(f,600,'image/png');
+      const old=state.images.logo;if(old)URL.revokeObjectURL(old.url);
+      state.images.logo={blob,url:URL.createObjectURL(blob),name:'logo.png'};
     }else{
       let added=0;
       for(const f of list){
-        if(state.images.gallery.length>=MAX_GALLERY)break;
+        if(state.photos.length>=MAX_PHOTOS)break;
         if(f.size>15*1024*1024)continue;
-        const blob=await compressImage(f,1200,'image/jpeg',0.82);
-        state.images.gallery.push({blob,url:URL.createObjectURL(blob)});
+        const blob=await compressImage(f,1600,'image/jpeg',0.82);
+        state.photos.push({id:++photoSeq,blob,url:URL.createObjectURL(blob),slot:defaultSlot()});
         added++;
       }
-      if(!added&&state.images.gallery.length>=MAX_GALLERY)
-        setUploadStatus(`Limite de ${MAX_GALLERY} fotos na galeria atingido.`);
+      if(!added&&state.photos.length>=MAX_PHOTOS)
+        setUploadStatus(`Limite de ${MAX_PHOTOS} fotos atingido.`);
     }
-    renderThumbs();updatePreviewImages();
-    const total=imageList().length;
-    setUploadStatus(total?`${total} imagem(ns) sua(s) pronta(s): ${imageList().join(', ')} - vao junto no envio pra Kliq. O que faltar entra como imagem de referencia (IA) do seu ramo.`:'Sem imagem sua? Entram imagens de referencia geradas por IA do seu ramo, pra voce trocar depois.');
-    if(step===6)renderSummary();
+    renderThumbs();updatePreview();
+    const mine=imageList();
+    setUploadStatus(mine.length?`${mine.length} imagem(ns) sua(s): ${mine.join(', ')}. Toque nos lugares de cada foto pra mudar onde ela vai. O que faltar entra como referencia (IA).`:'Sem foto sua? Entram imagens de referencia geradas por IA do seu ramo, pra voce trocar depois.');
+    if(step===TOTAL_STEPS)renderSummary();
   }catch(err){setUploadStatus('Ops: '+(err.message||'Algo deu errado com a imagem. Tente outra.'))}
 }
-function thumbHTML(img,label,kind,index){
-  return `<div class="thumb-item"><img src="${img.url}" alt="${label}"><button type="button" aria-label="Remover ${label}" data-remove="${kind}" data-index="${index}">×</button><small>${label}</small></div>`;
+function assignSlot(photoId,slot){
+  const p=state.photos.find(x=>x.id===photoId);if(!p)return;
+  if(slot==='capa'||slot==='sobre'){
+    // capa e sobre tem 1 foto: a anterior troca de lugar com esta
+    const other=state.photos.find(x=>x.slot===slot&&x.id!==photoId);
+    if(other)other.slot=p.slot==='capa'||p.slot==='sobre'?p.slot:'galeria';
+  }
+  p.slot=slot;
+  renderThumbs();updatePreview();
 }
 function renderThumbs(){
-  $('#thumbsLogo').innerHTML=state.images.logo?thumbHTML(state.images.logo,'logo.png','logo',0):'';
-  $('#thumbsHero').innerHTML=state.images.hero?thumbHTML(state.images.hero,'hero.jpg','hero',0):'';
-  $('#thumbsGallery').innerHTML=state.images.gallery.map((g,i)=>thumbHTML(g,`foto${i+1}.jpg`,'gallery',i)).join('');
-  $$('[data-remove]').forEach(b=>b.onclick=()=>{
-    const kind=b.dataset.remove,idx=+b.dataset.index;
-    if(kind==='gallery'){URL.revokeObjectURL(state.images.gallery[idx].url);state.images.gallery.splice(idx,1)}
-    else{URL.revokeObjectURL(state.images[kind].url);state.images[kind]=null}
-    renderThumbs();updatePreviewImages();
-    setUploadStatus(imageList().length?`Restaram: ${imageList().join(', ')}`:'Nenhuma imagem sua — entram imagens de referencia (IA) do seu ramo.');
+  const logoEl=$('#thumbsLogo');
+  if(logoEl)logoEl.innerHTML=state.images.logo?`<div class="thumb-item"><img src="${state.images.logo.url}" alt="logo"><button type="button" aria-label="Remover logo" data-remove-logo="1">×</button><small>logo.png</small></div>`:'';
+  const list=$('#photoList');
+  if(list){
+    const names=photoFileNames();
+    list.innerHTML=state.photos.length?state.photos.map(p=>`
+      <div class="photo-item">
+        <img src="${p.url}" alt="Sua foto">
+        <div class="photo-item-body">
+          <b>${names.get(p.id)}</b><small>Onde essa foto vai?</small>
+          <div class="slot-row">${PHOTO_SLOTS.map(s=>`<button type="button" class="slot-btn${p.slot===s.id?' selected':''}" data-photo="${p.id}" data-slot="${s.id}">${s.label}</button>`).join('')}</div>
+        </div>
+        <button type="button" class="photo-remove" aria-label="Remover foto" data-remove-photo="${p.id}">×</button>
+      </div>`).join('')
+      :'<p class="hint photo-empty">Nenhuma foto ainda — toque em "Adicionar fotos". A primeira vira a capa, a segunda vai pro "sobre", o resto pra galeria. Você muda tocando nos lugares.</p>';
+    $$('#photoList .slot-btn').forEach(b=>b.onclick=()=>assignSlot(+b.dataset.photo,b.dataset.slot));
+    $$('#photoList [data-remove-photo]').forEach(b=>b.onclick=()=>{
+      const i=state.photos.findIndex(x=>x.id===+b.dataset.removePhoto);
+      if(i>=0){URL.revokeObjectURL(state.photos[i].url);state.photos.splice(i,1)}
+      renderThumbs();updatePreview();
+    });
+  }
+  $$('[data-remove-logo]').forEach(b=>b.onclick=()=>{
+    if(state.images.logo)URL.revokeObjectURL(state.images.logo.url);
+    state.images.logo=null;renderThumbs();updatePreview();
   });
 }
 function updatePreviewImages(){
   const logo=$('#miniLogo'),hero=$('#miniHero'),gal=$('#miniGallery'),tag=$('#miniAiTag');
   if(!logo)return;
   if(state.images.logo){logo.src=state.images.logo.url;logo.hidden=false}else logo.hidden=true;
-  const heroIsAi=!state.images.hero;
-  hero.src=heroIsAi?aiSrc('hero'):state.images.hero.url;hero.hidden=false;
-  if(tag)tag.hidden=!heroIsAi;
-  const galSrcs=[];
-  const total=Math.max(1,state.images.gallery.length);
-  for(let i=0;i<Math.min(8,total);i++)galSrcs.push(state.images.gallery[i]?state.images.gallery[i].url:aiSrc('gal',i+1));
+  const capa=photosIn('capa')[0];
+  hero.src=capa?capa.url:aiSrc('hero');hero.hidden=false;
+  if(tag)tag.hidden=!!capa;
+  const sobre=photosIn('sobre')[0], aboutImg=$('#miniAboutImg');
+  if(aboutImg){aboutImg.src=sobre?sobre.url:aiSrc('sobre');aboutImg.hidden=false}
+  const galPhotos=photosIn('galeria');
+  const galSrcs=galPhotos.length?galPhotos.map(p=>p.url):[aiSrc('gal',1)];
   gal.innerHTML=galSrcs.map(s=>`<img src="${s}" alt="" loading="lazy">`).join('');
-  // cards de servico acompanham as imagens efetivas
-  const n=niche();
-  const cardsEl=$('#miniCards');
-  if(cardsEl)cardsEl.innerHTML=(n?n.cards:['Serviços','Sobre','Contato']).map((c,i)=>galSrcs[i]?`<div><img src="${galSrcs[i]}" alt="" loading="lazy"><span>${c}</span></div>`:`<div><span>${c}</span></div>`).join('');
+  const n=niche(), servPhotos=photosIn('servicos'), cardsEl=$('#miniCards');
+  if(cardsEl)cardsEl.innerHTML=(n?n.cards:['Serviços','Sobre','Contato']).map((c,i)=>{
+    const src=servPhotos[i]?servPhotos[i].url:(i===0&&!servPhotos.length?aiSrc('gal',1):null);
+    return src?`<div><img src="${src}" alt="" loading="lazy"><span>${c}</span></div>`:`<div><span>${c}</span></div>`}).join('');
 }
 $('#upLogo').addEventListener('change',e=>{handleUpload('logo',e.target.files);e.target.value=''});
-$('#upHero').addEventListener('change',e=>{handleUpload('hero',e.target.files);e.target.value=''});
-$('#upGallery').addEventListener('change',e=>{handleUpload('gallery',e.target.files);e.target.value=''});
+$('#upPhotos').addEventListener('change',e=>{handleUpload('photos',e.target.files);e.target.value=''});
+renderThumbs();
 
 /* ---------- geração do site do cliente ---------- */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -344,11 +431,8 @@ const SERVICE_DESC={
  'Sobre':'Conheça nossa história e nosso compromisso.',
  'Contato':'Fale com a gente pelo WhatsApp, sem compromisso.'};
 function moodFont(mood){
-  if(mood==='Elegante')return {display:"'Fraunces',serif",radius:'22px',upper:'none'};
-  if(mood==='Ousado')return {display:"'Sora',sans-serif",radius:'10px',upper:'uppercase'};
-  if(mood==='Divertido')return {display:"'Sora',sans-serif",radius:'30px',upper:'none'};
-  if(mood==='Minimalista')return {display:"'Inter',sans-serif",radius:'6px',upper:'none'};
-  return {display:"'Sora',sans-serif",radius:'20px',upper:'none'};
+  const radius=mood==='Ousado'?'10px':mood==='Divertido'?'30px':mood==='Minimalista'?'6px':mood==='Elegante'?'22px':'20px';
+  return {display:state.font.family,radius,upper:state.font.id==='bebas'?'uppercase':'none'};
 }
 function generateClientSite(){
   const n=niche()||NICHES[NICHES.length-1];
@@ -362,7 +446,9 @@ function generateClientSite(){
   const waLink=msg=>`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
   const ctaMsg=`Olá! Vi o site de ${name} e quero mais informações.`;
   const hasLogo=!!state.images.logo, hasHero=true; // hero do cliente ou IA de referencia
-  const gallery=Array.from({length:Math.max(1,state.images.gallery.length)},(_,i)=>`foto${i+1}.jpg`);
+  const names=photoFileNames();
+  const gallery=photosIn('galeria').length?photosIn('galeria').map(p=>names.get(p.id)):['foto1.jpg'];
+  const servImgs=photosIn('servicos').length?photosIn('servicos').map(p=>names.get(p.id)):['servico1.jpg'];
   const secs=state.sections;
   const grad=`linear-gradient(150deg,${p.accent},${p.main})`;
   const initial=esc((name.trim()[0]||'S').toUpperCase());
@@ -372,7 +458,7 @@ function generateClientSite(){
   if(secs.has('galeria'))navLinks.push(['#galeria','Galeria']);
   if(secs.has('depoimentos'))navLinks.push(['#depoimentos','Depoimentos']);
   if(secs.has('faq'))navLinks.push(['#faq','FAQ']);
-  navLinks.push(['#contato','Contato']);
+  navLinks.push(['#sobre','Sobre'],['#contato','Contato']);
 
   let body='';
   body+=`
@@ -396,12 +482,22 @@ function generateClientSite(){
   <div class="hero-media reveal">${hasHero?'<img src="hero.jpg" alt="'+esc(name)+'">':`<div class="hero-art" aria-hidden="true"><span>${n.ico}</span></div>`}</div>
 </section>`;
 
+  body+=`
+<section class="section" id="sobre"><div class="wrap about-grid">
+  <img class="about-img reveal" src="sobre.jpg" alt="${esc(name)}">
+  <div class="reveal">
+    <p class="eyebrow">Sobre nós</p><h2>Prazer, somos a <em>${esc(name)}</em></h2>
+    <p class="sub">${esc(n.label)}${city?' em '+esc(city):''} com atendimento personalizado, qualidade e cuidado em cada detalhe. Agende pelo WhatsApp e venha conhecer.</p>
+    <a class="btn" style="margin-top:22px" href="${waLink(ctaMsg)}" target="_blank" rel="noopener">Falar com a gente</a>
+  </div>
+</div></section>`;
+
   if(secs.has('servicos'))body+=`
 <section class="section" id="servicos"><div class="wrap">
   <p class="eyebrow">Nossos serviços</p><h2>Cuidado completo, <em>do seu jeito.</em></h2>
   <div class="grid">${n.cards.map((c,i)=>`
     <article class="card reveal">
-      ${gallery[i]?`<img src="${gallery[i]}" alt="${esc(c)}">`:`<div class="card-art" style="background:${grad}"><span>${n.ico}</span></div>`}
+      ${servImgs[i]?`<img src="${servImgs[i]}" alt="${esc(c)}">`:`<div class="card-art" style="background:${grad}"><span>${n.ico}</span></div>`}
       <h3>${esc(c)}</h3><p>${esc(SERVICE_DESC[c]||'Atendimento profissional, com qualidade e prazo.')}</p>
       <a class="card-link" href="${waLink(`Olá! Quero saber mais sobre ${c} em ${name}.`)}" target="_blank" rel="noopener">Pedir pelo WhatsApp →</a>
     </article>`).join('')}
@@ -431,7 +527,7 @@ function generateClientSite(){
   <p class="eyebrow">Catálogo</p><h2>Peça pelo <em>WhatsApp</em></h2>
   <div class="grid">${n.cards.map((c,i)=>`
     <article class="card reveal">
-      ${gallery[i]?`<img src="${gallery[i]}" alt="${esc(c)}">`:`<div class="card-art" style="background:${grad}"><span>${n.ico}</span></div>`}
+      ${servImgs[i]?`<img src="${servImgs[i]}" alt="${esc(c)}">`:`<div class="card-art" style="background:${grad}"><span>${n.ico}</span></div>`}
       <h3>${esc(c)}</h3><p>Consulte disponibilidade e valores pelo WhatsApp.</p>
       <a class="card-link" href="${waLink(`Olá! Tenho interesse em ${c}. Pode me passar mais detalhes?`)}" target="_blank" rel="noopener">Tenho interesse →</a>
     </article>`).join('')}
@@ -530,7 +626,7 @@ function generateClientSite(){
 <meta name="description" content="${esc(name)}: ${esc(n.headline)} Agende pelo WhatsApp.">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=${state.font.google}&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>${body}
@@ -576,6 +672,9 @@ h2 em{color:var(--accent);font-style:italic}
 .hero-media img{width:100%;height:min(560px,70vh);object-fit:cover;border-radius:calc(var(--radius) + 8px);display:block;box-shadow:0 34px 80px rgba(0,0,0,.22)}
 .hero-art{height:min(560px,70vh);border-radius:calc(var(--radius) + 8px);background:linear-gradient(150deg,var(--accent),var(--main));display:grid;place-items:center;box-shadow:0 34px 80px rgba(0,0,0,.22)}
 .hero-art span{font-size:7rem;filter:drop-shadow(0 18px 30px rgba(0,0,0,.3))}
+.about-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:42px;align-items:center}
+.about-img{width:100%;height:min(440px,60vh);object-fit:cover;border-radius:calc(var(--radius) + 8px);display:block;box-shadow:0 28px 64px rgba(0,0,0,.18)}
+@media(max-width:860px){.about-grid{grid-template-columns:1fr}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:42px}
 .card{background:#fff;color:#241a14;border-radius:var(--radius);overflow:hidden;box-shadow:0 14px 38px rgba(0,0,0,.10);padding-bottom:24px}
 .card img{width:100%;height:200px;object-fit:cover;display:block}
@@ -683,7 +782,7 @@ async function buildClientZip(){
 O QUE TEM NESTE ZIP
 - briefing.txt -> escolhas e pedido do cliente (base do site)
 - index.html   -> a página do site
-- style.css    -> o visual (cores ${state.palette.label}, clima ${state.mood})
+- style.css    -> o visual (cores ${state.palette.label}: principal ${state.palette.main}, destaque ${state.palette.accent}, fundo ${state.palette.bg}; clima ${state.mood}; tipografia ${state.font.label})
 - script.js    -> animações, formulários e botões de WhatsApp
 - favicon.svg  -> ícone da aba do navegador
 ${effectiveImages().map(i=>'- '+i.name+'  ['+i.origin+']').join('\n')}
@@ -696,6 +795,8 @@ DADOS DO PEDIDO
 - WhatsApp do negócio (botões do site): ${$('#fWhats').value.trim()} (${site.wa})
 - Quem pediu: ${site.sender||'—'}
 - Seções: ${secs}
+- Tipografia: ${state.font.label}
+- Fotos por lugar: ${imageOriginLine()}
 ${site.extra?'\nO QUE O CLIENTE QUER A MAIS:\n'+site.extra+'\n':''}
 COMO PUBLICAR (GitHub Pages)
 1. Crie um repositório público novo (sem README).
@@ -725,14 +826,18 @@ mantendo os mesmos nomes (logo.png, hero.jpg, foto1.jpg...).
     const jpg=await compressImage(new File([blob],'ia.webp',{type:blob.type||'image/webp'}),maxSide,'image/jpeg',0.85);
     return new Uint8Array(await jpg.arrayBuffer());
   }
-  files.push({name:'hero.jpg',data:state.images.hero
-    ?new Uint8Array(await state.images.hero.blob.arrayBuffer())
-    :await aiJpegBytes(aiSrc('hero'),1400)});
-  const galTotal=Math.max(1,state.images.gallery.length);
-  for(let i=0;i<galTotal;i++)
-    files.push({name:`foto${i+1}.jpg`,data:state.images.gallery[i]
-      ?new Uint8Array(await state.images.gallery[i].blob.arrayBuffer())
-      :await aiJpegBytes(aiSrc('gal',i+1),1000)});
+  const names=photoFileNames();
+  async function photoBytes(photo,aiMax){
+    return photo?new Uint8Array(await photo.blob.arrayBuffer()):await aiJpegBytes(aiSrc('hero'),aiMax);
+  }
+  files.push({name:'hero.jpg',data:await photoBytes(photosIn('capa')[0],1400)});
+  files.push({name:'sobre.jpg',data:await photoBytes(photosIn('sobre')[0],1200)});
+  const serv=photosIn('servicos');
+  if(serv.length){for(const p of serv)files.push({name:names.get(p.id),data:new Uint8Array(await p.blob.arrayBuffer())})}
+  else files.push({name:'servico1.jpg',data:await aiJpegBytes(aiSrc('gal',1),1000)});
+  const gal=photosIn('galeria');
+  if(gal.length){for(const p of gal)files.push({name:names.get(p.id),data:new Uint8Array(await p.blob.arrayBuffer())})}
+  else files.push({name:'foto1.jpg',data:await aiJpegBytes(aiSrc('gal',1),1000)});
   const blob=makeZipBlob(files);
   return {blob,fileName:`site-${slugify(site.name)}.zip`,files:files.map(f=>f.name)};
 }

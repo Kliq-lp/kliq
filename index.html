@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kliq — Sites que transformam visitas em agendamentos</title>
 <meta name="description" content="A Kliq cria landing pages premium para clínicas, advogados, fotógrafos e negócios locais. Monte o seu site aqui e receba um protótipo personalizado.">
-<link rel="icon" href="favicon.svg?v=9">
+<link rel="icon" href="favicon.svg?v=10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Playfair+Display:wght@600;800&family=Bebas+Neue&family=Dancing+Script:wght@600;700&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
 <style id="kliq-critical">
 /* CSS crítico embutido: mesmo se um CSS antigo vier do cache, a página nova nunca quebra */
 .preview-head{display:grid;gap:12px;justify-items:center;margin-bottom:18px}
@@ -32,7 +32,7 @@
 .device-frame{position:relative}.device-screen{position:relative;overflow:hidden}.side-btn,.laptop-base,.laptop-cam,.home-bar{display:none}.mode-phone .side-btn{display:block;position:absolute;width:4px;border-radius:3px;background:#3A2418}.mode-pc .laptop-base{display:block}.mode-pc .laptop-cam{display:flex}.mode-phone .home-bar{display:block}.ai-tag{position:absolute;left:10px;bottom:10px;background:rgba(20,12,7,.72);color:#FFF6EC;font-size:.66rem;font-weight:700;padding:4px 10px;border-radius:999px}.mini-hero-wrap{position:relative;display:block}
 .thumb-label{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 14px;background:linear-gradient(180deg,transparent,rgba(18,10,5,.82));color:#fff}
 </style>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -75,7 +75,7 @@
     </div>
   </div>
   <div class="hero-media reveal">
-    <img src="hero.webp?v=9" alt="Site premium em notebook e celular" fetchpriority="high">
+    <img src="hero.webp?v=10" alt="Site premium em notebook e celular" fetchpriority="high">
     <div class="float-card fc1">💬 Novo agendamento<small>pelo WhatsApp, direto do site</small></div>
     <div class="float-card fc2">⭐⭐⭐⭐⭐<small>“Ficou muito bonito”</small></div>
   </div>
@@ -147,7 +147,7 @@
     <div class="builder">
       <div class="builder-form">
         <div class="progress"><div id="progressBar"></div></div>
-        <p class="step-label" id="stepLabel">Passo 1 de 6 · Seu ramo</p>
+        <p class="step-label" id="stepLabel">Passo 1 de 8 · Seu ramo</p>
 
         <!-- PASSO 1 -->
         <div class="bstep active" data-step="1">
@@ -167,44 +167,58 @@
           <h3>Estilo visual</h3>
           <p class="hint">Escolha uma paleta — a prévia muda na hora.</p>
           <div class="palettes" id="paletteOptions"></div>
+          <div class="custom-palette">
+            <b>🎨 Ou monte a sua paleta</b>
+            <small>Toque em cada cor e escolha do seu jeito — a prévia muda na hora.</small>
+            <div class="color-row">
+              <label class="color-pick"><input type="color" id="cpMain" value="#B34A14"><span>Cor principal</span><code id="cpMainHex">#B34A14</code></label>
+              <label class="color-pick"><input type="color" id="cpAccent" value="#F26B2A"><span>Destaque / botões</span><code id="cpAccentHex">#F26B2A</code></label>
+              <label class="color-pick"><input type="color" id="cpBg" value="#FFF6EC"><span>Fundo</span><code id="cpBgHex">#FFF6EC</code></label>
+            </div>
+          </div>
           <p class="hint" style="margin-top:18px">E o clima do site?</p>
           <div class="options small" id="moodOptions"></div>
         </div>
-        <!-- PASSO 4 -->
+        <!-- PASSO 4 TIPOGRAFIA -->
         <div class="bstep" data-step="4">
+          <h3>Tipografia ✍️</h3>
+          <p class="hint">Escolha a letra dos títulos. Olha como fica o nome do seu negócio em cada uma:</p>
+          <div class="fonts" id="fontOptions"></div>
+        </div>
+        <!-- PASSO 5 -->
+        <div class="bstep" data-step="5">
           <h3>O que seu site precisa ter?</h3>
           <div class="checks" id="sectionOptions"></div>
         </div>
-        <!-- PASSO 5 IMAGENS -->
-        <div class="bstep" data-step="5">
-          <h3>Suas imagens 📸</h3>
-          <p class="hint">Suba a logo, a foto principal e fotos do seu trabalho. Elas entram na prévia e vão junto no envio pra Kliq, pra usarmos no seu site. Sem imagens? Sem problema — entram imagens de referência geradas por IA do seu ramo, e você troca pelas suas depois.</p>
+        <!-- PASSO 6 FOTOS COM POSICAO -->
+        <div class="bstep" data-step="6">
+          <h3>Suas fotos, nos lugares certos 📸</h3>
+          <p class="hint">Suba suas fotos e toque pra escolher <b>onde cada uma vai</b>: capa (topo), sobre você, serviços ou galeria. A prévia mostra na hora. Sem fotos? Entram imagens de referência (IA) do seu ramo, pra trocar depois.</p>
           <div class="uploads">
             <div class="upload-box">
-              <b>Logo</b><small>PNG ou JPG · vai como <code>logo.png</code></small>
+              <b>Logo</b><small>Vai no topo do site, ao lado do nome</small>
               <label class="upload-btn">Escolher logo<input id="upLogo" type="file" accept="image/*" hidden></label>
               <div class="thumbs" id="thumbsLogo"></div>
             </div>
             <div class="upload-box">
-              <b>Foto principal</b><small>A foto grande do topo · <code>hero.jpg</code></small>
-              <label class="upload-btn">Escolher foto principal<input id="upHero" type="file" accept="image/*" hidden></label>
-              <div class="thumbs" id="thumbsHero"></div>
-            </div>
-            <div class="upload-box">
-              <b>Fotos de serviços / galeria</b><small>Até 8 fotos · <code>foto1.jpg, foto2.jpg…</code></small>
-              <label class="upload-btn">Adicionar fotos<input id="upGallery" type="file" accept="image/*" multiple hidden></label>
-              <div class="thumbs" id="thumbsGallery"></div>
+              <b>Fotos do negócio</b><small>Até 10 fotos · depois escolha o lugar de cada uma</small>
+              <label class="upload-btn">Adicionar fotos<input id="upPhotos" type="file" accept="image/*" multiple hidden></label>
+              <div class="photo-list" id="photoList"></div>
             </div>
           </div>
-          <p class="hint" id="uploadStatus">As imagens são reduzidas automaticamente no seu aparelho, pra o envio não ficar pesado.</p>
+          <p class="hint" id="uploadStatus">As fotos são reduzidas automaticamente no seu aparelho, pra o envio não ficar pesado.</p>
         </div>
-        <!-- PASSO 6 -->
-        <div class="bstep" data-step="6">
+        <!-- PASSO 7 -->
+        <div class="bstep" data-step="7">
           <h3>Conte pra gente 💬</h3>
           <label>Escreva o que você quer a mais
             <textarea id="fExtra" rows="5" placeholder="Ex.: quero destacar a limpeza de pele com desconto, colocar fotos do espaço, tenho Instagram @meunegocio, atendo só com hora marcada..."></textarea>
           </label>
           <label>Seu nome *<input id="fSender" type="text" placeholder="Como a gente te chama?" autocomplete="name"></label>
+        </div>
+        <!-- PASSO 8 ENVIO -->
+        <div class="bstep" data-step="8">
+          <h3>Confira e envie 🚀</h3>
           <div class="summary" id="summary"></div>
           <div class="export-box">
             <b>Você montou a base — agora envie pra Kliq</b>
@@ -253,6 +267,7 @@
                 </div>
                 <span class="mini-hero-wrap"><img id="miniHero" class="mini-hero" alt="" hidden><span class="ai-tag" id="miniAiTag" hidden>imagem de referência (IA)</span></span>
               </div>
+              <div class="mini-about" id="miniAbout"><img id="miniAboutImg" alt="" hidden><div><strong>Sobre nós</strong><span id="miniAboutText">Conheça nosso trabalho e nosso cuidado com cada cliente.</span></div></div>
               <div class="mini-gallery" id="miniGallery"></div>
               <div class="mini-cards" id="miniCards"></div>
               <div class="mini-sections" id="miniSections"></div>
@@ -367,18 +382,18 @@
 </a>
 <script>
 /* Anti-cache: se CSS/JS antigos vierem do cache, recarrega UMA vez com versão nova */
-window.__kliqExpected=9;
+window.__kliqExpected=10;
 window.addEventListener('load',function(){
   setTimeout(function(){
     var cssV=getComputedStyle(document.documentElement).getPropertyValue('--kliq-v').trim();
-    var ok=(window.__kliqVersion===window.__kliqExpected)&&(cssV==='9');
-    if(!ok&&!sessionStorage.getItem('kliq-v9-reload')){
-      sessionStorage.setItem('kliq-v9-reload','1');
-      var u=new URL(location.href);u.searchParams.set('v','9-'+Date.now());location.replace(u.toString());
+    var ok=(window.__kliqVersion===window.__kliqExpected)&&(cssV==='10');
+    if(!ok&&!sessionStorage.getItem('kliq-v10-reload')){
+      sessionStorage.setItem('kliq-v10-reload','1');
+      var u=new URL(location.href);u.searchParams.set('v','10-'+Date.now());location.replace(u.toString());
     }
   },350);
 });
 </script>
-<script src="script.js?v=9"></script>
+<script src="script.js?v=10"></script>
 </body>
 </html>

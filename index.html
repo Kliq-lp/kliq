@@ -85,12 +85,12 @@
   <div class="wrap">
     <p class="eyebrow dark"><span></span> Montador de site</p>
     <h2 class="reveal">Monte o seu site <em>agora</em> — e veja nascer.</h2>
-    <p class="sub reveal">Responda passo a passo, veja a prévia mudando ao vivo e envie pra Kliq. A gente devolve o protótipo pronto pra você aprovar.</p>
+    <p class="sub reveal">Responda passo a passo, suba suas imagens, veja a prévia mudando ao vivo e envie pra Kliq já com o site montado (HTML, CSS, JS e imagens num ZIP). A gente ajusta e publica pra você.</p>
 
     <div class="builder reveal">
       <div class="builder-form">
         <div class="progress"><div id="progressBar"></div></div>
-        <p class="step-label" id="stepLabel">Passo 1 de 5 · Seu ramo</p>
+        <p class="step-label" id="stepLabel">Passo 1 de 6 · Seu ramo</p>
 
         <!-- PASSO 1 -->
         <div class="bstep active" data-step="1">
@@ -118,14 +118,41 @@
           <h3>O que seu site precisa ter?</h3>
           <div class="checks" id="sectionOptions"></div>
         </div>
-        <!-- PASSO 5 -->
+        <!-- PASSO 5 IMAGENS -->
         <div class="bstep" data-step="5">
+          <h3>Suas imagens 📸</h3>
+          <p class="hint">Suba a logo, a foto principal e fotos do seu trabalho. Elas entram na prévia e já vão dentro do ZIP do seu site. Sem imagens? Sem problema — usamos fundos bonitos gerados.</p>
+          <div class="uploads">
+            <div class="upload-box">
+              <b>Logo</b><small>PNG ou JPG · vai como <code>logo.png</code></small>
+              <label class="upload-btn">Escolher logo<input id="upLogo" type="file" accept="image/*" hidden></label>
+              <div class="thumbs" id="thumbsLogo"></div>
+            </div>
+            <div class="upload-box">
+              <b>Foto principal</b><small>A foto grande do topo · <code>hero.jpg</code></small>
+              <label class="upload-btn">Escolher foto principal<input id="upHero" type="file" accept="image/*" hidden></label>
+              <div class="thumbs" id="thumbsHero"></div>
+            </div>
+            <div class="upload-box">
+              <b>Fotos de serviços / galeria</b><small>Até 8 fotos · <code>foto1.jpg, foto2.jpg…</code></small>
+              <label class="upload-btn">Adicionar fotos<input id="upGallery" type="file" accept="image/*" multiple hidden></label>
+              <div class="thumbs" id="thumbsGallery"></div>
+            </div>
+          </div>
+          <p class="hint" id="uploadStatus">As imagens são reduzidas automaticamente no seu aparelho, pra o ZIP não ficar pesado.</p>
+        </div>
+        <!-- PASSO 6 -->
+        <div class="bstep" data-step="6">
           <h3>Conte pra gente 💬</h3>
           <label>Escreva o que você quer a mais
             <textarea id="fExtra" rows="5" placeholder="Ex.: quero destacar a limpeza de pele com desconto, colocar fotos do espaço, tenho Instagram @meunegocio, atendo só com hora marcada..."></textarea>
           </label>
           <label>Seu nome *<input id="fSender" type="text" placeholder="Como a gente te chama?" autocomplete="name"></label>
           <div class="summary" id="summary"></div>
+          <div class="export-box">
+            <b>📦 Seu site sai pronto daqui</b>
+            <p>Ao enviar, geramos um <b>ZIP com index.html, style.css, script.js, suas imagens e um README</b> de publicação — é só a Kliq montar/publicar. No celular, o botão do WhatsApp compartilha o ZIP direto na conversa. No computador, baixamos o ZIP e abrimos o WhatsApp: é só <b>anexar o arquivo baixado</b> na conversa.</p>
+          </div>
         </div>
 
         <p class="error" id="builderError" role="alert"></p>
@@ -134,8 +161,10 @@
           <button class="btn" id="btnNext" type="button">Continuar →</button>
         </div>
         <div class="send-row" id="sendRow" hidden>
-          <button class="btn btn-wa" id="btnSendWhats" type="button">Enviar pelo WhatsApp</button>
+          <button class="btn" id="btnDownloadZip" type="button">⬇ Baixar meu site (ZIP)</button>
+          <button class="btn btn-wa" id="btnSendWhats" type="button">Enviar pra Kliq no WhatsApp</button>
           <button class="btn btn-ghost dark-ghost" id="btnSendMail" type="button">Enviar por e-mail</button>
+          <p class="send-status" id="sendStatus" role="status"></p>
         </div>
       </div>
 
@@ -145,16 +174,18 @@
         <div class="phone">
           <div class="phone-notch"></div>
           <div class="mini" id="miniSite">
-            <div class="mini-nav"><strong id="miniName">Seu Negócio</strong><span class="mini-burger">☰</span></div>
+            <div class="mini-nav"><span class="mini-brand"><img id="miniLogo" alt="" hidden><strong id="miniName">Seu Negócio</strong></span><span class="mini-burger">☰</span></div>
             <p class="mini-eyebrow" id="miniNiche">CLÍNICA ESTÉTICA</p>
             <h4 id="miniHeadline">Beleza e cuidado em cada detalhe.</h4>
             <p class="mini-sub" id="miniSub">Atendimento personalizado em Campinas. Agende pelo WhatsApp em menos de 1 minuto.</p>
             <span class="mini-cta">Agendar pelo WhatsApp</span>
+            <img id="miniHero" class="mini-hero" alt="" hidden>
+            <div class="mini-gallery" id="miniGallery"></div>
             <div class="mini-cards" id="miniCards"></div>
             <div class="mini-sections" id="miniSections"></div>
           </div>
         </div>
-        <p class="preview-note">Prévia ilustrativa — o protótipo real vem completo, com suas fotos e textos.</p>
+        <p class="preview-note">Prévia ao vivo — o ZIP gerado vem completo, com suas fotos, HTML, CSS e JS.</p>
       </div>
     </div>
   </div>

@@ -71,9 +71,9 @@ const SECTIONS=[
  {id:'loja',label:'Loja / catálogo',desc:'produtos à venda'},
  {id:'formulario',label:'Formulário inteligente',desc:'triagem de clientes'},
 ];
-const state={niche:null,palette:PALETTES[0],mood:'Elegante',sections:new Set(['servicos','agendamento','depoimentos'])};
+const state={niche:null,palette:PALETTES[0],mood:'Elegante',sections:new Set(['servicos','agendamento','depoimentos']),images:{logo:null,hero:null,gallery:[]}};
 let step=1;
-const STEP_TITLES=['Seu ramo','Dados do negócio','Estilo visual','Seções do site','Conte pra gente'];
+const STEP_TITLES=['Seu ramo','Dados do negócio','Estilo visual','Seções do site','Suas imagens','Conte pra gente'];
 
 $('#nicheOptions').innerHTML=NICHES.map(n=>`<button type="button" class="opt" data-niche="${n.id}"><span class="ico">${n.ico}</span>${n.label}</button>`).join('');
 $('#paletteOptions').innerHTML=PALETTES.map(p=>`<button type="button" class="palette${p.id==='kliq'?' selected':''}" data-palette="${p.id}"><span class="swatches"><i style="background:${p.main}"></i><i style="background:${p.accent}"></i><i style="background:${p.bg}"></i></span>${p.label}</button>`).join('');
@@ -91,7 +91,7 @@ function updatePreview(){
   $('#miniSections').innerHTML=SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>`<span>${s.label}</span>`).join('');
   const p=state.palette, mini=$('#miniSite');
   mini.style.setProperty('--p-bg',p.bg);mini.style.setProperty('--p-main',p.main);
-  mini.style.setProperty('--p-accent',p.accent);mini.style.setProperty('--p-text',p.text);
+  mini.style.setProperty('--p-accent',p.accent);mini.style.setProperty('--p-text',p.text);updatePreviewImages();
 }
 $$('#nicheOptions .opt').forEach(b=>b.onclick=()=>{
   state.niche=b.dataset.niche;
@@ -113,15 +113,15 @@ $$('#sectionOptions input').forEach(c=>c.onchange=()=>{
 ['fName','fCity'].forEach(id=>$('#'+id).addEventListener('input',updatePreview));
 
 function showStep(s){
-  step=Math.min(5,Math.max(1,s));
+  step=Math.min(6,Math.max(1,s));
   $$('.bstep').forEach(el=>el.classList.toggle('active',+el.dataset.step===step));
-  $('#progressBar').style.width=(step/5*100)+'%';
-  $('#stepLabel').textContent=`Passo ${step} de 5 · ${STEP_TITLES[step-1]}`;
+  $('#progressBar').style.width=(step/6*100)+'%';
+  $('#stepLabel').textContent=`Passo ${step} de 6 · ${STEP_TITLES[step-1]}`;
   $('#btnBack').style.visibility=step===1?'hidden':'visible';
-  $('#btnNext').hidden=step===5;
-  $('#sendRow').hidden=step!==5;
+  $('#btnNext').hidden=step===6;
+  $('#sendRow').hidden=step!==6;
   $('#builderError').textContent='';
-  if(step===5)renderSummary();
+  if(step===6)renderSummary();
 }
 function validate(){
   if(step===1&&!state.niche)return 'Escolha o seu ramo pra continuar 🙂';
@@ -153,6 +153,8 @@ function buildMessage(){
    `📱 Meu WhatsApp: ${$('#fWhats').value.trim()}`,
    `🎨 Estilo: ${state.palette.label} · clima ${state.mood.toLowerCase()}`,
    `🧩 Seções: ${secs}`,
+   `🖼️ Imagens enviadas: ${imageList().join(', ')||'nenhuma (usar fundos gerados)'}`,
+   '📦 Anexo o ZIP com o site pronto (index.html, style.css, script.js e imagens) — é só montar/publicar.',
    extra?`\n💬 O que quero a mais:\n${extra}`:'',
    '\nPode me mandar o protótipo? Obrigado!'
   ].filter(Boolean).join('\n');
@@ -163,7 +165,8 @@ function renderSummary(){
    `🏢 ${$('#fName').value.trim()||'Seu negócio'} · ${n?n.label:''}\n`+
    `📍 ${$('#fCity').value.trim()} · 📱 ${$('#fWhats').value.trim()}\n`+
    `🎨 ${state.palette.label} · ${state.mood}\n`+
-   `🧩 ${SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>s.label).join(', ')}`;
+   `🧩 ${SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>s.label).join(', ')}\n`+
+   `🖼️ Imagens: ${imageList().join(', ')||'nenhuma — fundos gerados'}`;
 }
 $('#btnSendWhats').onclick=()=>{
   if(!$('#fSender').value.trim()){$('#builderError').textContent='Só falta o seu nome pra gente te chamar direito 🙂';return}
@@ -174,3 +177,556 @@ $('#btnSendMail').onclick=()=>{
   location.href='mailto:empresakliq@gmail.com?subject='+encodeURIComponent('Quero meu site — '+$('#fName').value.trim())+'&body='+encodeURIComponent(buildMessage());
 };
 updatePreview();showStep(1);
+
+/* ---------- upload de imagens do cliente ---------- */
+const MAX_GALLERY=8;
+function imageList(){
+  const list=[];
+  if(state.images.logo)list.push('logo.png');
+  if(state.images.hero)list.push('hero.jpg');
+  state.images.gallery.forEach((_,i)=>list.push(`foto${i+1}.jpg`));
+  return list;
+}
+function setUploadStatus(t){const el=$('#uploadStatus');if(el)el.textContent=t}
+async function compressImage(file,maxSide,type,quality){
+  let bmp;
+  try{bmp=await createImageBitmap(file)}
+  catch(e){
+    bmp=await new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);
+      img.onload=()=>{URL.revokeObjectURL(u);res(img)};img.onerror=rej;img.src=u});
+  }
+  const w0=bmp.width,h0=bmp.height,scale=Math.min(1,maxSide/Math.max(w0,h0));
+  const w=Math.max(1,Math.round(w0*scale)),h=Math.max(1,Math.round(h0*scale));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d');
+  if(type==='image/jpeg'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h)}
+  ctx.drawImage(bmp,0,0,w,h);
+  if(bmp.close)bmp.close();
+  const blob=await new Promise(r=>c.toBlob(r,type,quality));
+  if(!blob)throw new Error('Não consegui processar essa imagem.');
+  return blob;
+}
+async function handleUpload(kind,files){
+  const list=[...files].filter(f=>f.type.startsWith('image/'));
+  if(!list.length){setUploadStatus('⚠️ Selecione arquivos de imagem (JPG, PNG, WEBP…).');return}
+  setUploadStatus('⏳ Preparando suas imagens…');
+  try{
+    if(kind==='logo'||kind==='hero'){
+      const f=list[0];
+      if(f.size>15*1024*1024)throw new Error('Imagem muito grande (máx. 15 MB).');
+      const blob=kind==='logo'
+        ? await compressImage(f,600,'image/png')
+        : await compressImage(f,1600,'image/jpeg',0.82);
+      const old=state.images[kind];if(old)URL.revokeObjectURL(old.url);
+      state.images[kind]={blob,url:URL.createObjectURL(blob),name:kind==='logo'?'logo.png':'hero.jpg'};
+    }else{
+      let added=0;
+      for(const f of list){
+        if(state.images.gallery.length>=MAX_GALLERY)break;
+        if(f.size>15*1024*1024)continue;
+        const blob=await compressImage(f,1200,'image/jpeg',0.82);
+        state.images.gallery.push({blob,url:URL.createObjectURL(blob)});
+        added++;
+      }
+      if(!added&&state.images.gallery.length>=MAX_GALLERY)
+        setUploadStatus(`⚠️ Limite de ${MAX_GALLERY} fotos na galeria atingido.`);
+    }
+    renderThumbs();updatePreviewImages();
+    const total=imageList().length;
+    setUploadStatus(total?`✅ ${total} imagem(ns) pronta(s): ${imageList().join(', ')} — já entram no ZIP do seu site.`:'As imagens são reduzidas automaticamente no seu aparelho, pra o ZIP não ficar pesado.');
+    if(step===6)renderSummary();
+  }catch(err){setUploadStatus('⚠️ '+(err.message||'Algo deu errado com a imagem. Tente outra.'))}
+}
+function thumbHTML(img,label,kind,index){
+  return `<div class="thumb-item"><img src="${img.url}" alt="${label}"><button type="button" aria-label="Remover ${label}" data-remove="${kind}" data-index="${index}">×</button><small>${label}</small></div>`;
+}
+function renderThumbs(){
+  $('#thumbsLogo').innerHTML=state.images.logo?thumbHTML(state.images.logo,'logo.png','logo',0):'';
+  $('#thumbsHero').innerHTML=state.images.hero?thumbHTML(state.images.hero,'hero.jpg','hero',0):'';
+  $('#thumbsGallery').innerHTML=state.images.gallery.map((g,i)=>thumbHTML(g,`foto${i+1}.jpg`,'gallery',i)).join('');
+  $$('[data-remove]').forEach(b=>b.onclick=()=>{
+    const kind=b.dataset.remove,idx=+b.dataset.index;
+    if(kind==='gallery'){URL.revokeObjectURL(state.images.gallery[idx].url);state.images.gallery.splice(idx,1)}
+    else{URL.revokeObjectURL(state.images[kind].url);state.images[kind]=null}
+    renderThumbs();updatePreviewImages();
+    setUploadStatus(imageList().length?`🖼️ Restaram: ${imageList().join(', ')}`:'Nenhuma imagem — usaremos fundos bonitos gerados.');
+  });
+}
+function updatePreviewImages(){
+  const logo=$('#miniLogo'),hero=$('#miniHero'),gal=$('#miniGallery');
+  if(!logo)return;
+  if(state.images.logo){logo.src=state.images.logo.url;logo.hidden=false}else logo.hidden=true;
+  if(state.images.hero){hero.src=state.images.hero.url;hero.hidden=false}else hero.hidden=true;
+  gal.innerHTML=state.images.gallery.slice(0,8).map(g=>`<img src="${g.url}" alt="">`).join('');
+}
+$('#upLogo').addEventListener('change',e=>{handleUpload('logo',e.target.files);e.target.value=''});
+$('#upHero').addEventListener('change',e=>{handleUpload('hero',e.target.files);e.target.value=''});
+$('#upGallery').addEventListener('change',e=>{handleUpload('gallery',e.target.files);e.target.value=''});
+
+/* ---------- geração do site do cliente ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function clientWhats(){
+  let d=$('#fWhats').value.replace(/\D/g,'');
+  if(d.length===10||d.length===11)d='55'+d;
+  return d;
+}
+function slugify(s){return (s||'meu-site').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'meu-site'}
+const SERVICE_DESC={
+ 'Limpeza de pele':'Limpeza profunda com avaliação personalizada da sua pele.',
+ 'Harmonização':'Realce natural, com planejamento e segurança.',
+ 'Massagem':'Relaxamento e cuidado para corpo e mente.',
+ 'Divórcio':'Condução humanizada, consensual ou litigiosa.',
+ 'Guarda':'Proteção dos filhos e acordos justos para a família.',
+ 'Inventário':'Organização do patrimônio com clareza em cada etapa.',
+ 'Casamentos':'Cobertura completa do seu dia, sem pose forçada.',
+ 'Ensaios':'Ensaios que mostram quem você é, com direção leve.',
+ 'Eventos':'Registro profissional dos momentos que importam.',
+ 'Banho & tosa':'Banho, tosa e hidratação com carinho e segurança.',
+ 'Spa pet':'Relaxamento e bem-estar para o seu melhor amigo.',
+ 'Creche':'Diversão supervisionada enquanto você trabalha.',
+ 'Corte':'Corte na régua, do clássico ao degradê.',
+ 'Barba':'Barba desenhada com toalha quente e acabamento.',
+ 'Combo':'Corte + barba com preço fechado e horário marcado.',
+ 'Implantes':'Recupere a função e a confiança do seu sorriso.',
+ 'Clareamento':'Dentes mais brancos com segurança e resultado natural.',
+ 'Aparelho':'Alinhamento com acompanhamento em cada fase.',
+ 'Terapia':'Escuta acolhedora, no seu ritmo, presencial ou online.',
+ 'Ansiedade':'Ferramentas práticas para lidar com a ansiedade.',
+ 'Casais':'Diálogo e reconstrução da relação com mediação.',
+ 'Residencial':'Casas pensadas para o seu jeito de viver.',
+ 'Interiores':'Ambientes bonitos, funcionais e com a sua cara.',
+ 'Reformas':'Transformação sem dor de cabeça, do projeto à entrega.',
+ 'Treino':'Treino personalizado para o seu objetivo e nível.',
+ 'Avaliação':'Avaliação física completa e plano sob medida.',
+ 'Online':'Acompanhamento de onde você estiver, com constância.',
+ 'Cardápio':'Pratos feitos com ingredientes frescos, todo dia.',
+ 'Reservas':'Reserve sua mesa em menos de 1 minuto.',
+ 'Delivery':'Peça pelo WhatsApp e receba em casa.',
+ 'Novidades':'Chegaram peças novas — confira as últimas.',
+ 'Ofertas':'Promoções da semana com preço especial.',
+ 'Entrega':'Entrega rápida na região, peça pelo WhatsApp.',
+ 'Serviços':'Atendimento profissional, com qualidade e prazo.',
+ 'Sobre':'Conheça nossa história e nosso compromisso.',
+ 'Contato':'Fale com a gente pelo WhatsApp, sem compromisso.'};
+function moodFont(mood){
+  if(mood==='Elegante')return {display:"'Fraunces',serif",radius:'22px',upper:'none'};
+  if(mood==='Ousado')return {display:"'Sora',sans-serif",radius:'10px',upper:'uppercase'};
+  if(mood==='Divertido')return {display:"'Sora',sans-serif",radius:'30px',upper:'none'};
+  if(mood==='Minimalista')return {display:"'Inter',sans-serif",radius:'6px',upper:'none'};
+  return {display:"'Sora',sans-serif",radius:'20px',upper:'none'};
+}
+function generateClientSite(){
+  const n=niche()||NICHES[NICHES.length-1];
+  const name=$('#fName').value.trim()||'Seu Negócio';
+  const city=$('#fCity').value.trim();
+  const cityShort=city.split('–')[0].split('-')[0].trim();
+  const sender=$('#fSender').value.trim();
+  const extra=$('#fExtra').value.trim();
+  const p=state.palette, mood=moodFont(state.mood);
+  const wa=clientWhats();
+  const waLink=msg=>`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+  const ctaMsg=`Olá! Vi o site de ${name} e quero mais informações.`;
+  const hasLogo=!!state.images.logo, hasHero=!!state.images.hero;
+  const gallery=state.images.gallery.map((_,i)=>`foto${i+1}.jpg`);
+  const secs=state.sections;
+  const grad=`linear-gradient(150deg,${p.accent},${p.main})`;
+  const initial=esc((name.trim()[0]||'S').toUpperCase());
+
+  const navLinks=[['#inicio','Início']];
+  if(secs.has('servicos'))navLinks.push(['#servicos','Serviços']);
+  if(secs.has('galeria'))navLinks.push(['#galeria','Galeria']);
+  if(secs.has('depoimentos'))navLinks.push(['#depoimentos','Depoimentos']);
+  if(secs.has('faq'))navLinks.push(['#faq','FAQ']);
+  navLinks.push(['#contato','Contato']);
+
+  let body='';
+  body+=`
+<header class="top">
+  <a class="brand" href="#inicio">${hasLogo?'<img src="logo.png" alt="Logo de '+esc(name)+'">':''}<strong>${esc(name)}</strong></a>
+  <nav>${navLinks.map(l=>`<a href="${l[0]}">${l[1]}</a>`).join('')}</nav>
+  <a class="btn btn-small" href="${waLink(ctaMsg)}" target="_blank" rel="noopener">Agendar agora</a>
+</header>
+<main>
+<section class="hero" id="inicio">
+  <div class="hero-copy reveal">
+    <p class="eyebrow">${esc(n.label.toUpperCase())}${cityShort?' · '+esc(cityShort.toUpperCase()):''}</p>
+    <h1>${esc(n.headline)}</h1>
+    <p class="lead">Atendimento personalizado${city?' em '+esc(city):''}, com qualidade, acolhimento e agendamento fácil pelo WhatsApp.</p>
+    <div class="cta-row">
+      <a class="btn" href="${waLink(ctaMsg)}" target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
+      ${secs.has('servicos')?'<a class="btn btn-ghost" href="#servicos">Conhecer serviços →</a>':''}
+    </div>
+    <div class="trust"><span>✦ Atendimento personalizado</span><span>✦ Ambiente acolhedor</span><span>✦ Resultados que valorizam você</span></div>
+  </div>
+  <div class="hero-media reveal">${hasHero?'<img src="hero.jpg" alt="'+esc(name)+'">':`<div class="hero-art" aria-hidden="true"><span>${n.ico}</span></div>`}</div>
+</section>`;
+
+  if(secs.has('servicos'))body+=`
+<section class="section" id="servicos"><div class="wrap">
+  <p class="eyebrow">Nossos serviços</p><h2>Cuidado completo, <em>do seu jeito.</em></h2>
+  <div class="grid">${n.cards.map((c,i)=>`
+    <article class="card reveal">
+      ${gallery[i]?`<img src="${gallery[i]}" alt="${esc(c)}">`:`<div class="card-art" style="background:${grad}"><span>${n.ico}</span></div>`}
+      <h3>${esc(c)}</h3><p>${esc(SERVICE_DESC[c]||'Atendimento profissional, com qualidade e prazo.')}</p>
+      <a class="card-link" href="${waLink(`Olá! Quero saber mais sobre ${c} em ${name}.`)}" target="_blank" rel="noopener">Pedir pelo WhatsApp →</a>
+    </article>`).join('')}
+  </div>
+</div></section>`;
+
+  if(secs.has('antesdepois'))body+=`
+<section class="section alt" id="antes-depois"><div class="wrap">
+  <p class="eyebrow">Resultados reais</p><h2>Antes e <em>depois</em></h2>
+  <p class="sub">Arraste para comparar. (Troque pelas suas fotos reais de resultado.)</p>
+  <div class="ba reveal">
+    ${gallery[0]?`<img class="ba-after" src="${gallery[0]}" alt="Depois">`:`<div class="ba-after ba-grad"></div>`}
+    ${gallery[1]?`<img class="ba-before" src="${gallery[1]}" alt="Antes">`:`<div class="ba-before ba-grad gray"></div>`}
+    <span class="ba-tag left">Antes</span><span class="ba-tag right">Depois</span>
+    <input type="range" id="baRange" min="0" max="100" value="50" aria-label="Comparar antes e depois">
+  </div>
+</div></section>`;
+
+  if(secs.has('galeria'))body+=`
+<section class="section" id="galeria"><div class="wrap">
+  <p class="eyebrow">Galeria</p><h2>Conheça <em>nosso trabalho</em></h2>
+  <div class="gallery">${gallery.length?gallery.map((g,i)=>`<img class="reveal" src="${g}" alt="${esc(name)} — foto ${i+1}" loading="lazy">`).join(''):[1,2,3,4].map(()=>`<div class="gal-art reveal" style="background:${grad}"><span>${n.ico}</span></div>`).join('')}</div>
+</div></section>`;
+
+  if(secs.has('loja'))body+=`
+<section class="section alt" id="catalogo"><div class="wrap">
+  <p class="eyebrow">Catálogo</p><h2>Peça pelo <em>WhatsApp</em></h2>
+  <div class="grid">${n.cards.map((c,i)=>`
+    <article class="card reveal">
+      ${gallery[i]?`<img src="${gallery[i]}" alt="${esc(c)}">`:`<div class="card-art" style="background:${grad}"><span>${n.ico}</span></div>`}
+      <h3>${esc(c)}</h3><p>Consulte disponibilidade e valores pelo WhatsApp.</p>
+      <a class="card-link" href="${waLink(`Olá! Tenho interesse em ${c}. Pode me passar mais detalhes?`)}" target="_blank" rel="noopener">Tenho interesse →</a>
+    </article>`).join('')}
+  </div>
+</div></section>`;
+
+  if(secs.has('agendamento'))body+=`
+<section class="section alt" id="agendamento"><div class="wrap narrow">
+  <p class="eyebrow">Agendamento</p><h2>Reserve seu <em>horário</em></h2>
+  <form id="bookForm" class="form reveal">
+    <label>Seu nome<input name="nome" required placeholder="Como te chamamos?"></label>
+    <label>Serviço<select name="servico">${n.cards.map(c=>`<option>${esc(c)}</option>`).join('')}<option>Outro</option></select></label>
+    <label>Dia preferido<input name="dia" type="date"></label>
+    <label>Horário preferido<input name="hora" type="time"></label>
+    <button class="btn" type="submit">Pedir agendamento no WhatsApp</button>
+  </form>
+</div></section>`;
+
+  if(secs.has('formulario'))body+=`
+<section class="section" id="triagem"><div class="wrap narrow">
+  <p class="eyebrow">Atendimento inteligente</p><h2>Conte pra gente <em>o que você precisa</em></h2>
+  <form id="triageForm" class="form reveal">
+    <label>Seu nome<input name="nome" required placeholder="Seu nome"></label>
+    <label>O que você procura?<select name="busca">${n.cards.map(c=>`<option>${esc(c)}</option>`).join('')}<option>Só uma orientação</option></select></label>
+    <label>Qual a urgência?<select name="urgencia"><option>Sem pressa</option><option>Esta semana</option><option>Urgente</option></select></label>
+    <label>Resumo rápido<textarea name="resumo" rows="3" placeholder="Conte em poucas linhas…"></textarea></label>
+    <button class="btn" type="submit">Enviar e falar no WhatsApp</button>
+  </form>
+</div></section>`;
+
+  if(secs.has('precos'))body+=`
+<section class="section" id="precos"><div class="wrap">
+  <p class="eyebrow">Investimento</p><h2>Valores <em>claros</em></h2>
+  <div class="grid">${n.cards.map(c=>`
+    <article class="card price reveal"><h3>${esc(c)}</h3><p class="value">Consulte</p>
+    <p>${esc(SERVICE_DESC[c]||'')}</p>
+    <a class="card-link" href="${waLink(`Olá! Qual o valor de ${c}?`)}" target="_blank" rel="noopener">Pedir valor →</a></article>`).join('')}
+  </div>
+  <p class="sub center">Formas de pagamento e pacotes pelo WhatsApp.</p>
+</div></section>`;
+
+  if(secs.has('depoimentos'))body+=`
+<section class="section alt" id="depoimentos"><div class="wrap">
+  <p class="eyebrow">Depoimentos</p><h2>Quem conhece, <em>recomenda</em></h2>
+  <div class="grid">
+    <blockquote class="reveal">“Atendimento impecável do início ao fim. Recomendo de olhos fechados.”<cite>Cliente satisfeita</cite></blockquote>
+    <blockquote class="reveal">“Profissionalismo e carinho em cada detalhe. Virei cliente fiel.”<cite>Cliente fiel</cite></blockquote>
+    <blockquote class="reveal">“Agendei pelo WhatsApp em minutos e o resultado superou o esperado.”<cite>Nova cliente</cite></blockquote>
+  </div>
+</div></section>`;
+
+  if(extra)body+=`
+<section class="section" id="recado"><div class="wrap narrow">
+  <p class="eyebrow">Um recado</p><h2>Feito <em>pra você</em></h2>
+  <p class="extra reveal">${esc(extra).replace(/\n/g,'<br>')}</p>
+</div></section>`;
+
+  if(secs.has('faq'))body+=`
+<section class="section alt" id="faq"><div class="wrap narrow">
+  <p class="eyebrow">Dúvidas frequentes</p><h2>Perguntas <em>frequentes</em></h2>
+  <details><summary>Como faço para agendar?</summary><p>É só chamar no WhatsApp pelos botões desta página — respondemos rapidinho.</p></details>
+  <details><summary>Preciso agendar com antecedência?</summary><p>Recomendamos agendar para garantir o melhor horário, mas sempre tentamos encaixar.</p></details>
+  <details><summary>Quais as formas de pagamento?</summary><p>Aceitamos Pix e cartão. Consulte condições pelo WhatsApp.</p></details>
+  <details><summary>Onde vocês ficam?</summary><p>${city?'Estamos em '+esc(city)+'.':'Chame no WhatsApp que passamos o endereço certinho.'}</p></details>
+</div></section>`;
+
+  if(secs.has('mapa'))body+=`
+<section class="section" id="mapa"><div class="wrap">
+  <p class="eyebrow">Como chegar</p><h2>Estamos <em>perto de você</em></h2>
+  <p class="sub">${esc(name)}${city?' · '+esc(city):''}</p>
+  <iframe class="map reveal" title="Mapa" loading="lazy" src="https://www.google.com/maps?q=${encodeURIComponent(name+' '+city)}&output=embed"></iframe>
+</div></section>`;
+
+  body+=`
+<section class="section final" id="contato"><div class="wrap narrow center">
+  <h2>Pronto para <em>começar?</em></h2>
+  <p class="sub center">Chame agora no WhatsApp e garanta seu horário.</p>
+  <a class="btn btn-big" href="${waLink(ctaMsg)}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+</div></section>
+</main>
+<footer>
+  ${hasLogo?'<img class="foot-logo" src="logo.png" alt="">':''}
+  <strong>${esc(name)}</strong>
+  <p>${esc(n.label)}${city?' · '+esc(city):''}</p>
+  <small>© <span id="year"></span> ${esc(name)} · Site criado com a Kliq</small>
+</footer>
+<a class="wa-float" href="${waLink(ctaMsg)}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${WA_SVG}</a>
+<script src="script.js"><\/script>`;
+
+  const html=`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(name)} — ${esc(n.label)}${cityShort?' em '+esc(cityShort):''}</title>
+<meta name="description" content="${esc(name)}: ${esc(n.headline)} Agende pelo WhatsApp.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>${body}
+</body>
+</html>
+`;
+  return {html,css:clientCSS(p,mood),js:clientJS(wa,name),name,n,city,sender,extra,wa};
+}
+const WA_SVG='<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.4.7 4.7 2 6.7L4.6 27l5.6-1.4c1.7 1 3.7 1.5 5.8 1.5 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.7c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.8 1 1-3.7-.2-.4a9.7 9.7 0 0 1-1.6-5.2C6.4 9.4 10.7 5.1 16 5.1s9.6 4.3 9.6 9.6-4.3 10-9.6 10zm5.3-7.2c-.3-.1-1.7-.8-2-1-.3-.1-.5-.1-.7.2l-1 1.2c-.2.2-.3.2-.6.1a7.9 7.9 0 0 1-3.9-3.4c-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.3 5.2 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.1-1.4 0-.2-.2-.2-.5-.4z"/></svg>';
+function clientCSS(p,mood){return `
+:root{--bg:${p.bg};--main:${p.main};--accent:${p.accent};--text:${p.text};--radius:${mood.radius}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;overflow-x:hidden}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:${mood.display};line-height:1.1;text-transform:${mood.upper}}
+h2{font-size:clamp(1.9rem,4.5vw,3rem)}
+h2 em{color:var(--accent);font-style:italic}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.wrap.narrow{max-width:760px}
+.center{text-align:center}
+.section{padding:84px 0}
+.section.alt{background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.eyebrow{letter-spacing:.22em;font-size:.72rem;font-weight:800;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
+.sub{opacity:.8;margin-top:14px;max-width:60ch}
+.sub.center{margin-left:auto;margin-right:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--main));color:#fff;font-weight:700;font-family:Sora,sans-serif;padding:15px 28px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font-size:1rem;box-shadow:0 12px 28px rgba(0,0,0,.18);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-big{padding:18px 36px;font-size:1.08rem}
+.btn-small{padding:10px 20px;font-size:.9rem}
+.btn-ghost{background:transparent;color:var(--main);border:1.5px solid var(--accent);box-shadow:none}
+.top{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-family:Sora,sans-serif;font-size:1.15rem;min-width:0}
+.brand img{width:42px;height:42px;object-fit:contain;border-radius:10px}
+.top nav{display:flex;gap:26px}
+.top nav a{color:var(--text);text-decoration:none;font-weight:600;opacity:.85}
+.top nav a:hover{color:var(--accent);opacity:1}
+.hero{max-width:1180px;margin:0 auto;padding:150px 24px 80px;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.4rem,5.5vw,4rem)}
+.lead{margin:22px 0 30px;font-size:1.12rem;opacity:.85;max-width:50ch}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:34px;font-weight:600;font-size:.9rem;opacity:.85}
+.hero-media img{width:100%;height:min(560px,70vh);object-fit:cover;border-radius:calc(var(--radius) + 8px);display:block;box-shadow:0 34px 80px rgba(0,0,0,.22)}
+.hero-art{height:min(560px,70vh);border-radius:calc(var(--radius) + 8px);background:linear-gradient(150deg,var(--accent),var(--main));display:grid;place-items:center;box-shadow:0 34px 80px rgba(0,0,0,.22)}
+.hero-art span{font-size:7rem;filter:drop-shadow(0 18px 30px rgba(0,0,0,.3))}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:42px}
+.card{background:#fff;color:#241a14;border-radius:var(--radius);overflow:hidden;box-shadow:0 14px 38px rgba(0,0,0,.10);padding-bottom:24px}
+.card img{width:100%;height:200px;object-fit:cover;display:block}
+.card-art{height:200px;display:grid;place-items:center}
+.card-art span{font-size:4rem}
+.card h3{padding:22px 24px 8px;font-size:1.3rem}
+.card p{padding:0 24px;opacity:.8}
+.card .value{font-family:Sora,sans-serif;font-size:2rem;font-weight:800;color:var(--main);opacity:1}
+.card-link{display:inline-block;margin:16px 24px 0;color:var(--main);font-weight:800;text-decoration:none}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:42px}
+.gallery img{width:100%;height:260px;object-fit:cover;border-radius:var(--radius);display:block}
+.gal-art{height:260px;border-radius:var(--radius);display:grid;place-items:center}
+.gal-art span{font-size:4rem}
+.ba{position:relative;margin-top:36px;border-radius:var(--radius);overflow:hidden;height:min(520px,70vh);box-shadow:0 24px 60px rgba(0,0,0,.18)}
+.ba img,.ba-grad{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba-grad{background:linear-gradient(150deg,var(--accent),var(--main))}
+.ba-grad.gray{background:linear-gradient(150deg,#9a9a9a,#5c5c5c);filter:grayscale(1)}
+.ba-before{clip-path:inset(0 50% 0 0)}
+.ba input{position:absolute;inset:auto 0 18px;width:92%;margin:0 4%;accent-color:var(--accent);height:28px;cursor:ew-resize}
+.ba-tag{position:absolute;top:16px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;padding:5px 14px;border-radius:999px;font-size:.82rem}
+.ba-tag.left{left:16px}.ba-tag.right{right:16px}
+.form{display:grid;gap:16px;margin-top:36px;background:#fff;color:#241a14;padding:30px;border-radius:var(--radius);box-shadow:0 16px 44px rgba(0,0,0,.10)}
+.form label{font-weight:600;display:block}
+.form input,.form select,.form textarea{width:100%;margin-top:7px;padding:14px 15px;border:2px solid #eee3d6;border-radius:12px;font:inherit;background:#fffdf9;color:#241a14}
+.form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--accent)}
+blockquote{background:#fff;color:#241a14;border-radius:var(--radius);padding:30px;font-size:1.12rem;box-shadow:0 14px 38px rgba(0,0,0,.09)}
+blockquote cite{display:block;font-style:normal;font-weight:700;color:var(--main);margin-top:16px;font-size:.9rem}
+.extra{font-size:1.15rem;margin-top:20px;opacity:.9}
+details{background:#fff;color:#241a14;border-radius:16px;padding:20px 24px;margin-top:12px;box-shadow:0 8px 24px rgba(0,0,0,.07)}
+summary{font-weight:700;font-family:Sora,sans-serif;cursor:pointer}
+details p{margin-top:10px;opacity:.82}
+.map{width:100%;height:380px;border:0;border-radius:var(--radius);margin-top:32px}
+.final{background:linear-gradient(150deg,var(--main),var(--accent));color:#fff}
+.final h2 em{color:#fff;text-decoration:underline}
+.final .btn{background:#fff;color:var(--main);margin-top:30px}
+footer{padding:56px 24px 110px;text-align:center;display:grid;gap:10px;justify-items:center}
+.foot-logo{width:64px;height:64px;object-fit:contain}
+footer small{opacity:.6}
+.wa-float{position:fixed;right:20px;bottom:20px;z-index:60;width:62px;height:62px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 16px 38px rgba(37,211,102,.45)}
+.wa-float svg{width:34px;height:34px}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.top nav{display:none}.hero{grid-template-columns:1fr;padding-top:118px}.section{padding:64px 0}.top .btn-small{display:none}}
+`}
+function clientJS(wa,name){return `
+// Site de ${name} — gerado pelo montador Kliq
+const WA='${wa}';
+document.getElementById('year').textContent=new Date().getFullYear();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const range=document.getElementById('baRange');
+if(range){const before=document.querySelector('.ba-before');
+  const apply=()=>before.style.clipPath='inset(0 '+(100-range.value)+'% 0 0)';
+  range.addEventListener('input',apply);apply();}
+function sendWhats(text){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(text),'_blank')}
+const book=document.getElementById('bookForm');
+if(book)book.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(book);
+  sendWhats('Olá! Sou '+(f.get('nome')||'')+'. Quero agendar: '+(f.get('servico')||'')+
+   (f.get('dia')?' no dia '+f.get('dia'):'')+(f.get('hora')?' às '+f.get('hora'):'')+'. Pode confirmar?')});
+const triage=document.getElementById('triageForm');
+if(triage)triage.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(triage);
+  sendWhats('Olá! Sou '+(f.get('nome')||'')+'. Procuro: '+(f.get('busca')||'')+
+   '. Urgência: '+(f.get('urgencia')||'')+'. '+(f.get('resumo')||''))});
+`}
+
+/* ---------- ZIP (store, sem biblioteca) + exportação ---------- */
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function makeZipBlob(files){ // files: [{name, data:Uint8Array}]
+  const enc=new TextEncoder(),now=new Date();
+  const dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|((Math.floor(now.getSeconds()/2))&31);
+  const dosDate=(((Math.max(0,now.getFullYear()-1980))&127)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+  const chunks=[],central=[];let offset=0;
+  for(const f of files){
+    const nameBytes=enc.encode(f.name),crc=crc32(f.data),size=f.data.length;
+    const local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint16(6,0x0800,true);
+    local.setUint16(8,0,true);local.setUint16(10,dosTime,true);local.setUint16(12,dosDate,true);
+    local.setUint32(14,crc,true);local.setUint32(18,size,true);local.setUint32(22,size,true);
+    local.setUint16(26,nameBytes.length,true);local.setUint16(28,0,true);
+    chunks.push(new Uint8Array(local.buffer),nameBytes,f.data);
+    const cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint16(8,0x0800,true);cen.setUint16(10,0,true);cen.setUint16(12,dosTime,true);
+    cen.setUint16(14,dosDate,true);cen.setUint32(16,crc,true);cen.setUint32(20,size,true);
+    cen.setUint32(24,size,true);cen.setUint16(28,nameBytes.length,true);
+    cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),nameBytes);
+    offset+=30+nameBytes.length+size;
+  }
+  const centralSize=central.reduce((a,c)=>a+c.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+  end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:'application/zip'});
+}
+async function buildClientZip(){
+  const site=generateClientSite();
+  const enc=new TextEncoder();
+  const secs=SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>s.label).join(', ');
+  const readme=
+`SITE DE ${site.name.toUpperCase()} — gerado pelo montador Kliq
+==================================================
+
+O QUE TEM NESTE ZIP
+- index.html   -> a página do site
+- style.css    -> o visual (cores ${state.palette.label}, clima ${state.mood})
+- script.js    -> animações, formulários e botões de WhatsApp
+- favicon.svg  -> ícone da aba do navegador
+${imageList().length?imageList().map(i=>'- '+i).join('\n'):'- (sem imagens do cliente: o site usa fundos gerados)'}
+
+DADOS DO PEDIDO
+- Negócio: ${site.name}
+- Ramo: ${site.n.label}
+- Cidade: ${site.city||'—'}
+- WhatsApp do negócio (botões do site): ${$('#fWhats').value.trim()} (${site.wa})
+- Quem pediu: ${site.sender||'—'}
+- Seções: ${secs}
+${site.extra?'\nO QUE O CLIENTE QUER A MAIS:\n'+site.extra+'\n':''}
+COMO PUBLICAR (GitHub Pages)
+1. Crie um repositório público novo (sem README).
+2. Envie TODOS os arquivos deste ZIP soltos na raiz do repositório.
+3. Settings > Pages > Branch: main / (root) > Save.
+4. Aguarde ~1 minuto e abra o endereço publicado.
+
+Para trocar textos/fotos: edite index.html ou substitua as imagens
+mantendo os mesmos nomes (logo.png, hero.jpg, foto1.jpg...).
+`;
+  const initial=esc((site.name.trim()[0]||'S').toUpperCase());
+  const favicon=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${state.palette.main}"/><text x="32" y="44" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">${initial}</text></svg>`;
+  const files=[
+    {name:'index.html',data:enc.encode(site.html)},
+    {name:'style.css',data:enc.encode(site.css)},
+    {name:'script.js',data:enc.encode(site.js)},
+    {name:'favicon.svg',data:enc.encode(favicon)},
+    {name:'README.txt',data:enc.encode(readme)},
+  ];
+  if(state.images.logo)files.push({name:'logo.png',data:new Uint8Array(await state.images.logo.blob.arrayBuffer())});
+  if(state.images.hero)files.push({name:'hero.jpg',data:new Uint8Array(await state.images.hero.blob.arrayBuffer())});
+  for(let i=0;i<state.images.gallery.length;i++)
+    files.push({name:`foto${i+1}.jpg`,data:new Uint8Array(await state.images.gallery[i].blob.arrayBuffer())});
+  const blob=makeZipBlob(files);
+  return {blob,fileName:`site-${slugify(site.name)}.zip`,files:files.map(f=>f.name)};
+}
+function downloadBlob(blob,fileName){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=fileName;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function setSendStatus(t){const el=$('#sendStatus');if(el)el.textContent=t}
+function validSender(){
+  if(!$('#fSender').value.trim()){$('#builderError').textContent='Só falta o seu nome pra gente te chamar direito 🙂';return false}
+  $('#builderError').textContent='';return true;
+}
+let zipBusy=false;
+async function withZip(fn){
+  if(zipBusy||!validSender())return;
+  zipBusy=true;setSendStatus('⏳ Gerando seu site (HTML, CSS, JS e imagens)…');
+  try{await fn(await buildClientZip())}
+  catch(err){console.error(err);setSendStatus('⚠️ Algo deu errado ao gerar o ZIP. Tente de novo.')}
+  finally{zipBusy=false}
+}
+$('#btnDownloadZip').onclick=()=>withZip(async({blob,fileName,files})=>{
+  downloadBlob(blob,fileName);
+  setSendStatus(`✅ ZIP baixado: ${fileName} (${files.length} arquivos: ${files.join(', ')}).`);
+});
+$('#btnSendWhats').onclick=()=>withZip(async({blob,fileName,files})=>{
+  const file=new File([blob],fileName,{type:'application/zip'});
+  const text=buildMessage();
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file],title:'Meu site montado na Kliq',text});
+      setSendStatus('✅ Compartilhado! Se escolheu o WhatsApp da Kliq, o ZIP já foi junto na conversa.');
+      return;
+    }catch(err){
+      if(err&&err.name==='AbortError'){setSendStatus('Compartilhamento cancelado — seu ZIP continua pronto pra baixar ou enviar.');return}
+    }
+  }
+  downloadBlob(blob,fileName);
+  setSendStatus(`⬇ Baixei o ${fileName} e abri o WhatsApp da Kliq — agora é só ANEXAR o ZIP baixado na conversa (clipe 📎).`);
+  window.open('https://wa.me/5519989552362?text='+encodeURIComponent(text),'_blank');
+});
+$('#btnSendMail').onclick=()=>withZip(async({blob,fileName})=>{
+  downloadBlob(blob,fileName);
+  setSendStatus(`⬇ Baixei o ${fileName} — anexe ele no e-mail que abriu.`);
+  location.href='mailto:empresakliq@gmail.com?subject='+encodeURIComponent('Meu site montado — '+$('#fName').value.trim())+'&body='+encodeURIComponent(buildMessage()+'\n\n(Estou anexando o ZIP do site gerado no montador.)');
+});
+window.__kliqBuilder={state,buildClientZip,generateClientSite,imageList};

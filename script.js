@@ -1,4 +1,4 @@
-window.__kliqVersion=14;
+window.__kliqVersion=15;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -21,7 +21,7 @@ $('#modelGrid').innerHTML=MODELS.map(m=>{
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=14" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=15" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
@@ -82,6 +82,37 @@ const PHOTO_SLOTS=[
  {id:'galeria',label:'🖼️ Galeria',file:null},
 ];
 const MOODS=['Elegante','Moderno','Acolhedor','Ousado','Minimalista','Divertido'];
+
+/* frases por clima x ramo: trocar o clima muda headline e subtitulo */
+const MOOD_HEADLINES={
+ estetica:{Elegante:'Beleza que nasce do cuidado.',Moderno:'Sua pele, sua melhor versão — agora.',Acolhedor:'Cuidar de você, sem pressa e sem medo.',Ousado:'Brilhe sem pedir licença.',Minimalista:'Menos filtro. Mais pele de verdade.',Divertido:'Glow up com sorriso no rosto!'},
+ advogado:{Elegante:'Estratégia e serenidade para o seu caso.',Moderno:'Seu direito, resolvido sem enrolação.',Acolhedor:'Você não precisa passar por isso sozinho.',Ousado:'Defesa firme. Sem meio-termo.',Minimalista:'Clareza jurídica, direto ao ponto.',Divertido:'Problema jurídico? A gente descomplica.'},
+ fotografo:{Elegante:'O seu dia passa. A memória fica.',Moderno:'Fotografia que para o feed — e o tempo.',Acolhedor:'Histórias reais, contadas com carinho.',Ousado:'Imagens que ninguém consegue ignorar.',Minimalista:'Menos pose. Mais verdade.',Divertido:'Sorrisos de verdade, cliques inesquecíveis!'},
+ petshop:{Elegante:'Seu pet tratado como realeza.',Moderno:'Cuidado completo, agendamento em segundos.',Acolhedor:'Seu pet cuidado como família.',Ousado:'O spa que todo pet merece!',Minimalista:'Banho, tosa e carinho. Simples assim.',Divertido:'Rabo abanando é a nossa especialidade!'},
+ barbearia:{Elegante:'Tradição e estilo em cada corte.',Moderno:'Estilo afiado, agenda fácil.',Acolhedor:'Chega mais: aqui você é de casa.',Ousado:'Visual de respeito. Sem desculpa.',Minimalista:'Corte certo, sem complicação.',Divertido:'Sai daqui pronto pra foto!'},
+ dentista:{Elegante:'Um sorriso novo começa aqui.',Moderno:'Tecnologia e resultado no seu sorriso.',Acolhedor:'Cuidamos do seu sorriso sem dor e sem medo.',Ousado:'Sorria grande. A gente garante.',Minimalista:'Saúde bucal, simples e clara.',Divertido:'Sorriso novo, selfie liberada!'},
+ psicologo:{Elegante:'Um espaço seguro para respirar.',Moderno:'Terapia que cabe na sua rotina.',Acolhedor:'Você merece ser ouvido de verdade.',Ousado:'Coragem pra mudar começa aqui.',Minimalista:'Uma conversa de cada vez.',Divertido:'Leveza também se aprende!'},
+ arquiteto:{Elegante:'Projetos que viram lar.',Moderno:'Design inteligente para viver melhor.',Acolhedor:'Sua casa com a sua cara, do seu jeito.',Ousado:'Espaços que impressionam de verdade.',Minimalista:'Menos é mais. Muito mais.',Divertido:'Sua casa, sua festa de todo dia!'},
+ personal:{Elegante:'Força e equilíbrio, no seu ritmo.',Moderno:'Treino inteligente, resultado real.',Acolhedor:'Você consegue — e eu vou junto.',Ousado:'Sem desculpa. Só resultado!',Minimalista:'Treino direto, evolução constante.',Divertido:'Treinar pode ser a melhor parte do dia!'},
+ restaurante:{Elegante:'Sabor que faz voltar.',Moderno:'Peça em segundos, saboreie sem pressa.',Acolhedor:'Comida com gosto de casa.',Ousado:'O sabor mais comentado da cidade!',Minimalista:'Ingredientes bons, prato perfeito.',Divertido:'Felicidade servida em cada prato!'},
+ loja:{Elegante:'Produtos que você vai amar.',Moderno:'Compre fácil, receba rápido.',Acolhedor:'Atendimento de verdade, pra você.',Ousado:'Ofertas que você não pode perder!',Minimalista:'Só o que importa, do jeito certo.',Divertido:'Achadinhos que fazem o dia!'},
+ outro:{Elegante:'Seu negócio, do seu jeito.',Moderno:'Praticidade do primeiro clique ao fim.',Acolhedor:'Atendimento humano, de verdade.',Ousado:'Feito pra se destacar!',Minimalista:'Simples, direto e bem feito.',Divertido:'Trabalho sério, clima leve!'},
+};
+const MOOD_SUBS={
+ Elegante:'Atendimento refinado e personalizado{city}. Agende pelo WhatsApp em menos de 1 minuto.',
+ Moderno:'Agendamento rápido pelo WhatsApp{city}, sem fila e sem burocracia. Comece agora.',
+ Acolhedor:'Atendimento humano e sem pressa{city}. Chama no WhatsApp que a gente te acolhe.',
+ Ousado:'Vagas limitadas{city} — chama no WhatsApp e garanta a sua agora.',
+ Minimalista:'Sem complicação{city}: chama no WhatsApp e resolve em 1 minuto.',
+ Divertido:'Chama no WhatsApp{city} e vem ser feliz com a gente!',
+};
+function moodCopy(){
+  const n=niche(),city=$('#fCity').value.trim().split(/[–-]/)[0].trim();
+  const headline=(n&&MOOD_HEADLINES[n.id]&&MOOD_HEADLINES[n.id][state.mood])||(n?n.headline:'Seu negócio, do seu jeito.');
+  const sub=(MOOD_SUBS[state.mood]||MOOD_SUBS.Elegante).replace('{city}',city?' em '+city:'');
+  return {headline,sub};
+}
+
 const SECTIONS=[
  {id:'servicos',label:'Serviços',desc:'o que você oferece'},
  {id:'antesdepois',label:'Antes e depois',desc:'resultados reais'},
@@ -119,7 +150,7 @@ function niche(){return NICHES.find(n=>n.id===state.niche)}
 /* So 10 imagens IA no total, compartilhadas por grupo de nicho.
    A galeria/cards reutilizam a mesma foto com recortes diferentes (CSS). */
 const AI_BY_NICHE={estetica:'estetica',dentista:'estetica',advogado:'advogado',fotografo:'fotografo',petshop:'petshop',barbearia:'barbearia',psicologo:'psicologo',arquiteto:'arquiteto',personal:'personal',restaurante:'restaurante',loja:'loja',outro:'loja'};
-function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=14`}
+function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=15`}
 /* ---------- prototipo real de cada ramo (v13) ----------
    Ao escolher o ramo, a previa mostra AQUELE modelo que a Kliq ja fez,
    embutido na moldura (iframe do publicado, rolavel). A faixa por cima
@@ -196,6 +227,24 @@ function protoCss(){
   .hero-veu{background:linear-gradient(90deg,${rgba(shade(p.main,.45),.90)} 0%,${rgba(shade(p.main,.35),.58)} 48%,${rgba(shade(p.main,.3),.14)} 100%),linear-gradient(0deg,${p.bg} 0%,transparent 28%)!important}
   .btn-ouro{background:${p.accent}!important;color:${contrastOn(p.accent)}!important;border-color:${p.accent}!important}`:''}
   h1,h2,h3,.logo,.brand,.marca{font-family:${font}!important}
+
+  header,.topo,.navbar,.nav-topo{background:${p.main}!important;color:${contrastOn(p.main)}!important}
+  header a,.topo a,.navbar a{color:${contrastOn(p.main)}!important}
+  footer,.rodape{background:${p.main}!important;color:${contrastOn(p.main)}!important}
+  footer a,footer p,footer li,footer span,footer small{color:${contrastOn(p.main)}!important}
+  section{background-color:${p.bg}!important}
+  section:nth-of-type(even){background-color:${surface}!important}
+  .hero{background-color:${p.main}!important}
+  h2,h3{color:${p.main}!important}
+  .hero h1,.hero h2{color:#FFF6EC!important}
+  h1 em,h2 em{color:${p.accent}!important}
+  .rotulo,.eyebrow,.label,.tag{color:${p.accent}!important}
+  a{color:${p.accent}}
+  .btn,.botao,.cta,button[type="submit"],input[type="submit"]{background:${p.accent}!important;background-image:none!important;color:${contrastOn(p.accent)}!important;border-color:${p.accent}!important}
+  .btn-linha,.btn-ghost,.btn-outline{background:transparent!important;color:${p.main}!important;border-color:${p.main}!important}
+  .card,.servico,.pacote,.plano,.item,.depoimento,.faq-item{background:${surface}!important;border-color:${line}!important;color:${p.text}!important}
+  input,select,textarea{background:${surface}!important;color:${p.text}!important;border-color:${line}!important}
+  .preco,.valor,.numero,.destaque{color:${p.accent}!important}
   ::selection{background:${p.accent};color:${contrastOn(p.accent)}}
   `;
 }
@@ -211,7 +260,23 @@ function snapshotProto(doc,pr){
     const href=a.getAttribute('href')||'';
     if(/wa\.me\/|tel:/.test(href))links.push({a,original:href});
   });
-  return {url:protoLoadedUrl,title:doc.title,texts,links};
+  const imgs=[...doc.querySelectorAll('img')].map(img=>{
+    const src=img.getAttribute('src')||'';
+    const base=src.split('/').pop().toLowerCase();
+    let slot=null;
+    if(/^(hero|capa|ambiente|story|banner)/.test(base))slot='capa';
+    else if(/^(sobre|equipe|retrato)/.test(base))slot='sobre';
+    else{
+      const ctx=((img.closest('[id]')||{}).id||'')+' '+((img.closest('[class]')||{}).className||'');
+      slot=/galeria|portfolio|trabalhos|antes|depois/i.test(ctx)?'galeria':'servicos';
+    }
+    return {img,src,slot};
+  }).filter(x=>x.src&&!/logo|favicon|icone|icon/i.test(x.src));
+  const videos=[...doc.querySelectorAll('video')].map(v=>({v,poster:v.getAttribute('poster')||''}));
+  const h1=doc.querySelector('.hero h1,h1');
+  const lead=doc.querySelector('.hero .lead,.hero .subtitulo,.hero p,.lead');
+  return {url:protoLoadedUrl,title:doc.title,texts,links,imgs,videos,
+    h1:h1?{el:h1,html:h1.innerHTML}:null,lead:lead?{el:lead,html:lead.innerHTML}:null};
 }
 function applyProtoLive(){
   const frame=$('#protoFrame'),pr=protoFor();
@@ -249,11 +314,36 @@ function applyProtoLive(){
         a.setAttribute('href',href);
       }
     }
+
+    /* FOTOS do cliente dentro do modelo, por lugar */
+    const pools={capa:photosIn('capa'),sobre:photosIn('sobre'),servicos:photosIn('servicos'),galeria:photosIn('galeria')};
+    const counters={servicos:0,galeria:0};
+    for(const item of protoSnapshot.imgs){
+      let photo=null;
+      if(item.slot==='capa'||item.slot==='sobre')photo=pools[item.slot][0]||null;
+      else{
+        const pool=pools[item.slot].length?pools[item.slot]:(item.slot==='servicos'?pools.galeria:pools.servicos);
+        if(pool.length)photo=pool[counters[item.slot]++%pool.length];
+      }
+      const target=photo?photo.url:item.src;
+      if(item.img.getAttribute('src')!==target){item.img.removeAttribute('srcset');item.img.src=target;}
+      item.img.style.objectFit='cover';
+    }
+    if(pools.capa[0])for(const {v} of protoSnapshot.videos)v.poster=pools.capa[0].url;
+    /* CLIMA muda as frases do modelo */
+    const mc=moodCopy();
+    if(protoSnapshot.h1){
+      const parts=mc.headline.split('. ').filter(Boolean);
+      protoSnapshot.h1.el.innerHTML=parts.length>1
+        ?parts.slice(0,-1).join('. ')+'.<br><em>'+parts[parts.length-1]+'</em>'
+        :mc.headline;
+    }
+    if(protoSnapshot.lead)protoSnapshot.lead.el.textContent=mc.sub;
     protoInjected=true;
   }catch(e){protoInjected=false}
   const sub=$('#protoBandSub');
   if(sub)sub.textContent=protoInjected
-    ?'Suas cores ('+state.palette.label+'), fonte e dados já estão aplicados neste modelo'
+    ?'Suas cores ('+state.palette.label+'), fonte, fotos, clima e dados já estão aplicados neste modelo'
     :'Suas cores ('+state.palette.label+') e fonte ('+state.font.label+') entram na versão final';
 }
 
@@ -332,8 +422,8 @@ function updatePreview(){
   const mf=$('#miniFootName'); if(mf) mf.textContent=name||'Seu Negócio';
   const pu=$('#pvUrl'); if(pu) pu.textContent=(name?name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,''):'seunegocio')+'.com.br';
   $('#miniNiche').textContent=(n?n.label:'Seu ramo').toUpperCase();
-  $('#miniHeadline').textContent=n?n.headline:'Seu negócio, do seu jeito.';
-  $('#miniSub').textContent=`Atendimento personalizado${city?' em '+city.split('–')[0].split('-')[0].trim():''}. Agende pelo WhatsApp em menos de 1 minuto.`;
+  $('#miniHeadline').textContent=moodCopy().headline;
+  $('#miniSub').textContent=moodCopy().sub;
   const servPhotos=photosIn('servicos');
   $('#miniCards').innerHTML=(n?n.cards:['Serviços','Sobre','Contato']).map((c,i)=>{
     const src=servPhotos[i]?servPhotos[i].url:(i===0&&!servPhotos.length?aiSrc('gal',1):null);
@@ -373,6 +463,7 @@ syncColorInputs();
 $$('#moodOptions .opt').forEach(b=>b.onclick=()=>{
   state.mood=b.dataset.mood;
   $$('#moodOptions .opt').forEach(x=>x.classList.toggle('selected',x===b));
+  updatePreview();
 });
 $$('#sectionOptions input').forEach(c=>c.onchange=()=>{
   c.checked?state.sections.add(c.value):state.sections.delete(c.value);updatePreview();
@@ -651,8 +742,8 @@ function generateClientSite(){
 <section class="hero" id="inicio">
   <div class="hero-copy reveal">
     <p class="eyebrow">${esc(n.label.toUpperCase())}${cityShort?' · '+esc(cityShort.toUpperCase()):''}</p>
-    <h1>${esc(n.headline)}</h1>
-    <p class="lead">Atendimento personalizado${city?' em '+esc(city):''}, com qualidade, acolhimento e agendamento fácil pelo WhatsApp.</p>
+    <h1>${esc(moodCopy().headline)}</h1>
+    <p class="lead">${esc(moodCopy().sub)}</p>
     <div class="cta-row">
       <a class="btn" href="${waLink(ctaMsg)}" target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
       ${secs.has('servicos')?'<a class="btn btn-ghost" href="#servicos">Conhecer serviços →</a>':''}
@@ -803,7 +894,7 @@ function generateClientSite(){
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(name)} — ${esc(n.label)}${cityShort?' em '+esc(cityShort):''}</title>
-<meta name="description" content="${esc(name)}: ${esc(n.headline)} Agende pelo WhatsApp.">
+<meta name="description" content="${esc(name)}: ${esc(moodCopy().headline)} Agende pelo WhatsApp.">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=${state.font.google}&display=swap" rel="stylesheet">

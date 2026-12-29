@@ -879,3 +879,5 @@ body.builder-modal-open .wa-float{opacity:0;pointer-events:none}
 .mini{-ms-overflow-style:none}
 .mini::-webkit-scrollbar{width:0;height:0;display:none}
 .proto-layer iframe{scrollbar-width:none}
+
+:root{--kliq-v:15}

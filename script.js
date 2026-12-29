@@ -1,4 +1,4 @@
-window.__kliqVersion=8;
+window.__kliqVersion=9;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -13,15 +13,15 @@ const MODELS=[
  {name:'Ateliê Prisma',niche:'Arquitetura',cat:'criativo',url:'https://kliq-lp.github.io/arquiteto/',g:'linear-gradient(140deg,#C97B4A,#6E3B1A)',tag:'Estimador de projeto'},
  {name:'Forja Fitness',niche:'Personal trainer',cat:'saude',url:'https://kliq-lp.github.io/personal-trainer/',g:'linear-gradient(140deg,#E2483D,#7E1B14)',tag:'Calculadora de IMC'},
  {name:'Aster Grove Café',niche:'Cafeteria',cat:'criativo',url:'https://kliq-lp.github.io/aster-grove-cafe/',g:'linear-gradient(140deg,#6A6F4B,#33381F)',tag:'Xícara 3D girando'},
- {name:'Michelle Rodrigues',niche:'Estética facial · cliente',cat:'saude',url:'https://kliq-lp.github.io/michelle-rodrigues/',g:'linear-gradient(140deg,#2C6B52,#123527)',tag:'Protótipo personalizado'},
- {name:'Nanci Valentim',niche:'Direito de família · cliente',cat:'juridico',url:'https://kliq-lp.github.io/nanci-advogada/',g:'linear-gradient(140deg,#A8B8D8,#5A6FA3)',tag:'Formulário inteligente'},
+ {name:'Michelle Rodrigues',niche:'Estética facial · protótipo personalizado',cat:'saude',url:'https://kliq-lp.github.io/michelle-rodrigues/',g:'linear-gradient(140deg,#2C6B52,#123527)',tag:'Protótipo personalizado'},
+ {name:'Nanci Valentim',niche:'Direito de família · protótipo personalizado',cat:'juridico',url:'https://kliq-lp.github.io/nanci-advogada/',g:'linear-gradient(140deg,#A8B8D8,#5A6FA3)',tag:'Formulário inteligente'},
 ];
 $('#modelGrid').innerHTML=MODELS.map(m=>{
  const slug=m.url.replace('https://kliq-lp.github.io/','').replace(/\/$/,'');
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=7" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=9" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
@@ -93,7 +93,7 @@ function niche(){return NICHES.find(n=>n.id===state.niche)}
 /* So 10 imagens IA no total, compartilhadas por grupo de nicho.
    A galeria/cards reutilizam a mesma foto com recortes diferentes (CSS). */
 const AI_BY_NICHE={estetica:'estetica',dentista:'estetica',advogado:'advogado',fotografo:'fotografo',petshop:'petshop',barbearia:'barbearia',psicologo:'psicologo',arquiteto:'arquiteto',personal:'personal',restaurante:'restaurante',loja:'loja',outro:'loja'};
-function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=7`}
+function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=9`}
 function effectiveImages(){
   // por posicao: imagem do cliente se enviou, senao IA de referencia do ramo
   const list=[];
@@ -161,13 +161,10 @@ function validate(){
   return '';
 }
 function scrollStepIntoView(){
-  if(window.innerWidth>920)return;
-  const form=document.querySelector('.builder-form');
-  if(!form)return;
-  const sticky=document.querySelector('.preview-wrap');
-  const offset=(sticky?sticky.getBoundingClientRect().height:0)+68;
-  const y=form.getBoundingClientRect().top+window.scrollY-offset;
-  window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  const scroller=document.querySelector('#builderModalScroll');
+  if(scroller&&!document.querySelector('#builderModal').hidden){
+    scroller.scrollTo({top:0,behavior:'smooth'});return;
+  }
 }
 $('#btnNext').onclick=()=>{
   const err=validate();
@@ -765,15 +762,7 @@ async function withZip(fn){
    Cliente nao ve botao de download; o link vai so na mensagem. */
 async function uploadZip(blob,fileName){
   const tries=[
-    async()=>{ // tmpfiles.org - CORS *, link de download na pagina
-      const fd=new FormData();fd.append('file',blob,fileName);
-      const r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:fd});
-      if(!r.ok)throw new Error('tmpfiles '+r.status);
-      const j=await r.json();
-      if(!j||!j.data||!j.data.url)throw new Error('tmpfiles sem url');
-      return j.data.url;
-    },
-    async()=>{ // litterbox (temporario, 72h) - link direto
+    async()=>{ // litterbox: link DIRETO de download, sem pagina de ads (72h)
       const fd=new FormData();
       fd.append('reqtype','fileupload');fd.append('time','72h');
       fd.append('fileToUpload',blob,fileName);
@@ -783,7 +772,15 @@ async function uploadZip(blob,fileName){
       if(!/^https?:\/\//.test(t))throw new Error('litterbox sem url');
       return t;
     },
-    async()=>{ // catbox - link direto
+    async()=>{ // tmpfiles: converte pra link /dl/ de download direto
+      const fd=new FormData();fd.append('file',blob,fileName);
+      const r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:fd});
+      if(!r.ok)throw new Error('tmpfiles '+r.status);
+      const j=await r.json();
+      if(!j||!j.data||!j.data.url)throw new Error('tmpfiles sem url');
+      return j.data.url.replace('tmpfiles.org/','tmpfiles.org/dl/');
+    },
+    async()=>{ // catbox: link direto (reserva)
       const fd=new FormData();
       fd.append('reqtype','fileupload');
       fd.append('fileToUpload',blob,fileName);
@@ -835,6 +832,35 @@ $('#btnSendWhats').onclick=()=>withZip(async({blob,fileName,files})=>{
 window.__kliqBuilder={state,buildClientZip,generateClientSite,imageList};
 
 
+
+/* ---------- popup do montador ---------- */
+const builderModal=$('#builderModal');
+let builderReturnFocus=null;
+function openBuilder(ev){
+  if(ev)ev.preventDefault();
+  if(!builderModal)return;
+  builderReturnFocus=document.activeElement;
+  builderModal.hidden=false;
+  document.body.classList.add('builder-modal-open');
+  const scroller=$('#builderModalScroll'); if(scroller)scroller.scrollTop=0;
+  const closeBtn=builderModal.querySelector('.builder-modal-close');
+  if(closeBtn)closeBtn.focus({preventScroll:true});
+}
+function closeBuilder(){
+  if(!builderModal||builderModal.hidden)return;
+  builderModal.hidden=true;
+  document.body.classList.remove('builder-modal-open');
+  if(builderReturnFocus&&builderReturnFocus.focus)builderReturnFocus.focus({preventScroll:true});
+}
+$$('[data-open-builder]').forEach(el=>el.addEventListener('click',openBuilder));
+$$('[data-close-builder]').forEach(el=>el.addEventListener('click',closeBuilder));
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(window.__pvStage&&window.__pvStage.classList.contains('is-full'))return; // Esc fecha tela toda primeiro
+  closeBuilder();
+});
+window.__kliqOpenBuilder=openBuilder;
+
 /* ---------- header + menu mobile ---------- */
 const topBar=$('.top'), burgerBtn=$('#burgerBtn'), mobileMenu=$('#mobileMenu');
 const onScrollTop=()=>topBar.classList.toggle('scrolled',window.scrollY>24);
@@ -852,7 +878,7 @@ if(burgerBtn&&mobileMenu){
 }
 
 /* ---------- prévia: celular / PC / tela toda ---------- */
-const previewStage=$('#previewStage');
+const previewStage=$('#previewStage');window.__pvStage=previewStage;
 function setPreviewMode(mode){
   if(!previewStage) return;
   previewStage.classList.toggle('mode-phone',mode==='phone');

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kliq — Sites que transformam visitas em agendamentos</title>
 <meta name="description" content="A Kliq cria landing pages premium para clínicas, advogados, fotógrafos e negócios locais. Monte o seu site aqui e receba um protótipo personalizado.">
-<link rel="icon" href="favicon.svg?v=8">
+<link rel="icon" href="favicon.svg?v=9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
 <style id="kliq-critical">
@@ -32,7 +32,7 @@
 .device-frame{position:relative}.device-screen{position:relative;overflow:hidden}.side-btn,.laptop-base,.laptop-cam,.home-bar{display:none}.mode-phone .side-btn{display:block;position:absolute;width:4px;border-radius:3px;background:#3A2418}.mode-pc .laptop-base{display:block}.mode-pc .laptop-cam{display:flex}.mode-phone .home-bar{display:block}.ai-tag{position:absolute;left:10px;bottom:10px;background:rgba(20,12,7,.72);color:#FFF6EC;font-size:.66rem;font-weight:700;padding:4px 10px;border-radius:999px}.mini-hero-wrap{position:relative;display:block}
 .thumb-label{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 14px;background:linear-gradient(180deg,transparent,rgba(18,10,5,.82));color:#fff}
 </style>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -46,12 +46,12 @@
   </nav>
   <div class="top-actions">
     <a class="top-insta" href="https://instagram.com/kliq.lp" target="_blank" rel="noopener" aria-label="Instagram @kliq.lp">@kliq.lp</a>
-    <a class="btn btn-small" href="#montador">Montar meu site →</a>
+    <a class="btn btn-small" href="#montador" data-open-builder>Montar meu site →</a>
     <button class="burger" id="burgerBtn" type="button" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
   <div class="mobile-menu" id="mobileMenu" hidden>
     <a href="#modelos">Modelos ao vivo</a><a href="#como">Como funciona</a><a href="#montador">Montador de site</a><a href="#precos">Preços</a><a href="#faq">Perguntas frequentes</a>
-    <a class="btn" href="#montador">Montar meu site →</a>
+    <a class="btn" href="#montador" data-open-builder>Montar meu site →</a>
     <small>Instagram <a href="https://instagram.com/kliq.lp" target="_blank" rel="noopener">@kliq.lp</a> · Campinas e todo o Brasil</small>
   </div>
 </header>
@@ -65,17 +65,17 @@
     <h1>Seu negócio merece um site que <em>vende</em>, não só que existe.</h1>
     <p class="lead">Design pensado para transformar visitas em agendamentos. Landing pages premium para clínicas, advogados, fotógrafos e negócios locais — rápidas, bonitas no celular e com botão direto pro seu WhatsApp.</p>
     <div class="cta-row">
-      <a class="btn btn-big" href="#montador">Montar meu site agora →</a>
+      <a class="btn btn-big" href="#montador" data-open-builder>Montar meu site agora →</a>
       <a class="btn btn-ghost" href="#modelos">Ver modelos ao vivo</a>
     </div>
     <div class="stats">
       <div><strong data-count="33">0</strong><small>protótipos publicados</small></div>
-      <div><strong data-count="12">0</strong><small>nichos atendidos</small></div>
+      <div><strong data-count="12">0</strong><small>modelos ao vivo</small></div>
       <div><strong>100%</strong><small>responsivo no celular</small></div>
     </div>
   </div>
   <div class="hero-media reveal">
-    <img src="hero.webp?v=8" alt="Site premium em notebook e celular" fetchpriority="high">
+    <img src="hero.webp?v=9" alt="Site premium em notebook e celular" fetchpriority="high">
     <div class="float-card fc1">💬 Novo agendamento<small>pelo WhatsApp, direto do site</small></div>
     <div class="float-card fc2">⭐⭐⭐⭐⭐<small>“Ficou muito bonito”</small></div>
   </div>
@@ -120,7 +120,31 @@
     <p class="sub reveal">Responda passo a passo, suba suas imagens e veja a prévia mudando ao vivo. No fim, você envia essa base pra Kliq no WhatsApp — a gente finaliza, ajusta com você e publica.</p>
     <div class="base-note reveal"><b>Importante:</b> o que você monta aqui é a <b>base do site</b> (suas escolhas, textos e imagens). Não é o site final: a Kliq recebe, capricha nos detalhes, te mostra o protótipo pra aprovar e só então publica.</div>
 
-    <div class="builder reveal">
+    <div class="builder-cta reveal">
+      <div class="builder-cta-copy">
+        <h3>Leva 2 minutos, direto do celular 📱</h3>
+        <ul>
+          <li>Escolha ramo, estilo e seções com toques grandes</li>
+          <li>Suba suas imagens ou use imagens de referência</li>
+          <li>Veja a prévia nascer e envie a base no WhatsApp</li>
+        </ul>
+      </div>
+      <button class="btn btn-big btn-open-builder" type="button" data-open-builder>Monte seu site →</button>
+      <small>Abre uma janela de edição. Sem compromisso: você só envia se quiser.</small>
+    </div>
+  </div>
+</section>
+
+<!-- POPUP MONTADOR -->
+<div class="builder-modal" id="builderModal" hidden role="dialog" aria-modal="true" aria-labelledby="builderModalTitle">
+  <div class="builder-modal-backdrop" data-close-builder></div>
+  <div class="builder-modal-panel">
+    <div class="builder-modal-head">
+      <div><strong id="builderModalTitle">Monte a base do seu site</strong><small>Edite aqui dentro — a prévia muda ao vivo</small></div>
+      <button class="builder-modal-close" type="button" data-close-builder aria-label="Fechar montador">✕</button>
+    </div>
+    <div class="builder-modal-scroll" id="builderModalScroll">
+    <div class="builder">
       <div class="builder-form">
         <div class="progress"><div id="progressBar"></div></div>
         <p class="step-label" id="stepLabel">Passo 1 de 6 · Seu ramo</p>
@@ -242,8 +266,9 @@
         <p class="preview-note">Prévia da base do seu site. A versão final é ajustada pela Kliq com você antes de publicar.</p>
       </div>
     </div>
+    </div>
   </div>
-</section>
+</div>
 
 <!-- PREÇOS -->
 <section class="section dark" id="precos">
@@ -255,14 +280,14 @@
         <h3>Site Essencial</h3><p class="value">R$ 500</p>
         <p class="price-sub">hospedagem por sua conta</p>
         <ul><li>Landing page completa e responsiva</li><li>Botão de WhatsApp em tudo</li><li>Seus serviços, fotos e depoimentos</li><li>Protótipo pra aprovar antes</li></ul>
-        <a class="btn btn-ghost" href="#montador">Montar o meu</a>
+        <a class="btn btn-ghost" href="#montador" data-open-builder>Montar o meu</a>
       </article>
       <article class="price featured reveal">
-        <span class="badge">Mais escolhido</span>
+        <span class="badge">Com hospedagem inclusa</span>
         <h3>Site Completo</h3><p class="value">R$ 550</p>
         <p class="price-sub">com hospedagem inclusa</p>
         <ul><li>Tudo do Essencial</li><li>Hospedagem inclusa — sem se preocupar</li><li>Ideal pra quem ainda não tem site</li><li>Suporte pra ajustes iniciais</li></ul>
-        <a class="btn" href="#montador">Montar o meu →</a>
+        <a class="btn" href="#montador" data-open-builder>Montar o meu →</a>
       </article>
     </div>
     <p class="sub center reveal">Um cliente novo que chega pelo site já paga o investimento. O resto é lucro.</p>
@@ -272,11 +297,11 @@
 <!-- DEPO + FAQ -->
 <section class="section light" id="faq">
   <div class="wrap">
-    <p class="eyebrow dark"><span></span> Quem viu, aprovou</p>
+    <p class="eyebrow dark"><span></span> Como a gente trabalha</p>
     <div class="quotes">
-      <blockquote class="reveal">“Ficou muito bonito.”<cite>Michelle Rodrigues · estética facial, Valinhos</cite></blockquote>
-      <blockquote class="reveal">“O protótipo já veio com a minha cara, meu formulário e meu WhatsApp. Só aprovar.”<cite>Cliente Kliq · advocacia de família, Campinas</cite></blockquote>
-      <blockquote class="reveal">“Site rápido no celular e botão direto pro WhatsApp. É isso que vende.”<cite>Negócio local · região de Campinas</cite></blockquote>
+      <blockquote class="reveal">“Ficou muito bonito.”<cite>Retorno de um protótipo personalizado · estética facial, Valinhos</cite></blockquote>
+      <blockquote class="reveal">Nada vai ao ar sem o seu “ficou bom”.<cite>Você aprova o protótipo antes da publicação</cite></blockquote>
+      <blockquote class="reveal">Botão de WhatsApp direto, sem formulário perdido.<cite>Cliente clica, você atende</cite></blockquote>
     </div>
     <h2 class="reveal" style="margin-top:70px">Perguntas <em>frequentes</em></h2>
     <div class="faq">
@@ -288,7 +313,7 @@
     </div>
     <div class="final-cta reveal">
       <h2>Pronto pra ter um site <em>à altura</em> do seu trabalho?</h2>
-      <a class="btn btn-big" href="#montador">Montar meu site agora →</a>
+      <a class="btn btn-big" href="#montador" data-open-builder>Montar meu site agora →</a>
     </div>
   </div>
 </section>
@@ -303,7 +328,7 @@
         <span>kliq<i>.</i></span>
       </a>
       <p>Sites que transformam visitas em agendamentos. Design premium, rápido no celular e com botão direto pro seu WhatsApp.</p>
-      <a class="btn" href="#montador">Montar meu site →</a>
+      <a class="btn" href="#montador" data-open-builder>Montar meu site →</a>
     </div>
     <nav class="footer-col" aria-label="Modelos">
       <h3>Modelos ao vivo</h3>
@@ -312,7 +337,7 @@
       <a href="https://kliq-lp.github.io/fotografo/" target="_blank" rel="noopener">Fotografia</a>
       <a href="https://kliq-lp.github.io/petshop/" target="_blank" rel="noopener">Pet shop</a>
       <a href="https://kliq-lp.github.io/barbearia/" target="_blank" rel="noopener">Barbearia</a>
-      <a href="#modelos">Ver todos os modelos</a>
+      <a href="#modelos">Ver modelos ao vivo</a>
     </nav>
     <nav class="footer-col" aria-label="Empresa">
       <h3>A Kliq</h3>
@@ -342,18 +367,18 @@
 </a>
 <script>
 /* Anti-cache: se CSS/JS antigos vierem do cache, recarrega UMA vez com versão nova */
-window.__kliqExpected=8;
+window.__kliqExpected=9;
 window.addEventListener('load',function(){
   setTimeout(function(){
     var cssV=getComputedStyle(document.documentElement).getPropertyValue('--kliq-v').trim();
-    var ok=(window.__kliqVersion===window.__kliqExpected)&&(cssV==='8');
-    if(!ok&&!sessionStorage.getItem('kliq-v8-reload')){
-      sessionStorage.setItem('kliq-v8-reload','1');
-      var u=new URL(location.href);u.searchParams.set('v','8-'+Date.now());location.replace(u.toString());
+    var ok=(window.__kliqVersion===window.__kliqExpected)&&(cssV==='9');
+    if(!ok&&!sessionStorage.getItem('kliq-v9-reload')){
+      sessionStorage.setItem('kliq-v9-reload','1');
+      var u=new URL(location.href);u.searchParams.set('v','9-'+Date.now());location.replace(u.toString());
     }
   },350);
 });
 </script>
-<script src="script.js?v=8"></script>
+<script src="script.js?v=9"></script>
 </body>
 </html>

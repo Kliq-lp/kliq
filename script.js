@@ -1,4 +1,4 @@
-window.__kliqVersion=13;
+window.__kliqVersion=14;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- modelos ao vivo ---------- */
@@ -21,7 +21,7 @@ $('#modelGrid').innerHTML=MODELS.map(m=>{
  return `
  <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
    <div class="thumb" style="background:${m.g}">
-     <img src="modelo-${slug}.webp?v=13" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
+     <img src="modelo-${slug}.webp?v=14" alt="Prévia real do site ${m.name}" loading="lazy" onerror="this.remove()">
      <span class="browser"><i></i><i></i><i></i></span>
      <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
      <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
@@ -119,25 +119,25 @@ function niche(){return NICHES.find(n=>n.id===state.niche)}
 /* So 10 imagens IA no total, compartilhadas por grupo de nicho.
    A galeria/cards reutilizam a mesma foto com recortes diferentes (CSS). */
 const AI_BY_NICHE={estetica:'estetica',dentista:'estetica',advogado:'advogado',fotografo:'fotografo',petshop:'petshop',barbearia:'barbearia',psicologo:'psicologo',arquiteto:'arquiteto',personal:'personal',restaurante:'restaurante',loja:'loja',outro:'loja'};
-function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=13`}
+function aiSrc(kind,i){const id=AI_BY_NICHE[state.niche]||'loja';return `ia-${id}-hero.webp?v=14`}
 /* ---------- prototipo real de cada ramo (v13) ----------
    Ao escolher o ramo, a previa mostra AQUELE modelo que a Kliq ja fez,
    embutido na moldura (iframe do publicado, rolavel). A faixa por cima
    mostra nome/cores/fonte escolhidos; "Sua base" volta pra previa
    personalizada (mini), que e o que vai no ZIP. */
 const PROTOTYPES={
-  estetica:{slug:'estetica',name:'Studio Bella Pele'},
-  advogado:{slug:'advogado',name:'Almeida Advocacia'},
-  fotografo:{slug:'fotografo',name:'Rafael Almeida Fotografia'},
-  petshop:{slug:'petshop',name:'Patas & Cia Pet Spa'},
-  barbearia:{slug:'barbearia',name:'Navalha de Ouro'},
-  dentista:{slug:'dentista',name:'Clínica Sorriso Vivo'},
-  psicologo:{slug:'psicologo',name:'Dra. Marina Costa'},
-  arquiteto:{slug:'arquiteto',name:'Ateliê Prisma'},
-  personal:{slug:'personal-trainer',name:'Forja Fitness'},
-  restaurante:{slug:'aster-grove-cafe',name:'Aster Grove Café'},
-  loja:{slug:'modelos',name:'Modelos ao vivo da Kliq'},
-  outro:{slug:'modelos',name:'Modelos ao vivo da Kliq'},
+  estetica:{slug:'estetica',name:'Studio Bella Pele',names:['Studio Bella Pele'],city:'Campinas'},
+  advogado:{slug:'advogado',name:'Almeida Advocacia',names:['Almeida Advocacia','Almeida'],city:'Campinas'},
+  fotografo:{slug:'fotografo',name:'Rafael Almeida Fotografia',names:['Rafael Almeida Fotografia','Rafael Almeida'],city:'Campinas'},
+  petshop:{slug:'petshop',name:'Patas & Cia Pet Spa',names:['Patas & Cia Pet Spa & Clínica','Patas & Cia Pet Spa','Patas & Cia'],city:'Campinas'},
+  barbearia:{slug:'barbearia',name:'Navalha de Ouro',names:['Barbearia Navalha de Ouro','Navalha de Ouro'],city:'Campinas'},
+  dentista:{slug:'dentista',name:'Clínica Sorriso Vivo',names:['Clínica Sorriso Vivo','Sorriso Vivo'],city:'Campinas'},
+  psicologo:{slug:'psicologo',name:'Dra. Marina Costa',names:['Dra. Marina Costa','Marina Costa'],city:'Campinas'},
+  arquiteto:{slug:'arquiteto',name:'Ateliê Prisma',names:['Ateliê Prisma','Prisma'],city:'Campinas'},
+  personal:{slug:'personal-trainer',name:'Forja Fitness',names:['Forja Fitness'],city:'Campinas'},
+  restaurante:{slug:'aster-grove-cafe',name:'Aster Grove Café',names:['Aster Grove Café','Aster Grove'],city:'Portland'},
+  loja:{slug:'modelos',name:'Modelos ao vivo da Kliq',names:[],city:null},
+  outro:{slug:'modelos',name:'Modelos ao vivo da Kliq',names:[],city:null},
 };
 function protoFor(){const pr=PROTOTYPES[state.niche];if(!pr)return null;return {...pr,url:'https://kliq-lp.github.io/'+pr.slug+'/'}}
 let previewView='base'; /* 'proto' = modelo real | 'base' = sua base personalizada */
@@ -154,6 +154,109 @@ function updateProtoBand(){
   $('#protoBandSub').textContent='Suas cores ('+state.palette.label+') e fonte ('+state.font.label+') entram na versão final';
   $('#protoBandTag').textContent='✨ Este é o modelo base do seu ramo · '+pr.name;
 }
+
+/* ---------- personalizacao AO VIVO dentro do modelo (v14) ----------
+   O iframe e da mesma origem (kliq-lp.github.io), entao da pra injetar
+   CSS remapeando as variaveis de cor/fonte de cada modelo e trocar
+   nome/cidade/WhatsApp nos textos e links. Sem barra de rolagem
+   visivel (a rolagem continua por toque/roda). Se a injecao falhar
+   (origem diferente), cai no comportamento anterior com a faixa. */
+let protoInjected=false, protoSnapshot=null;
+function hexRgb(hex){const h=hex.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+function mixHex(a,b,t){const A=hexRgb(a),B=hexRgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function shade(hex,t){return mixHex(hex,'#000000',t)}
+function tint(hex,t){return mixHex(hex,'#ffffff',t)}
+function contrastOn(hex){return luminance(hex)>.55?'#241A14':'#FFF6EC'}
+function rgba(hex,a){const c=hexRgb(hex);return `rgba(${c[0]},${c[1]},${c[2]},${a})`}
+function protoCss(){
+  const p=state.palette, dark=luminance(p.bg)<=.55;
+  const surface=dark?tint(p.bg,.10):tint(p.bg,.55);
+  const muted=mixHex(p.text,p.bg,.38), line=mixHex(p.text,p.bg,.82);
+  const mainDark=shade(p.main,.28), accentDark=shade(p.accent,.18), accentLight=tint(p.accent,.35);
+  const font=state.font.family;
+  return `
+  html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+  ::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+  :root{
+    --primaria:${p.main}!important;--primaria-escura:${mainDark}!important;--acento:${p.accent}!important;
+    --fundo:${p.bg}!important;--texto:${p.text}!important;--superficie:${surface}!important;
+    --suave:${muted}!important;--linha:${line}!important;--sobre-primaria:${contrastOn(p.main)}!important;
+    --fonte-titulo:${font}!important;
+    --fundo-alt:${dark?tint(p.bg,.06):shade(p.bg,.05)}!important;--ouro:${p.accent}!important;--ouro-claro:${accentLight}!important;--serif:${font}!important;
+    --azul:${p.main}!important;--azul-escuro:${mainDark}!important;--azul-claro:${tint(p.bg,.3)}!important;
+    --amarelo:${p.accent}!important;--amarelo-escuro:${accentDark}!important;--tinta:${p.text}!important;--branco:${surface}!important;
+    --carta:${surface}!important;--dourado:${p.accent}!important;--verde:${p.accent}!important;
+    --creme:${p.bg}!important;--creme-2:${dark?tint(p.bg,.08):shade(p.bg,.06)}!important;--oliva:${p.main}!important;
+    --moss:${mixHex(p.main,p.accent,.45)}!important;--espresso:${p.text}!important;--sand:${tint(p.bg,.25)}!important;
+    --taupe:${muted}!important;--stone:${muted}!important;--fog:${line}!important;
+  }
+  body{background-color:${p.bg}!important;color:${p.text}!important}
+  ${['fotografo','barbearia','personal'].includes(state.niche)?`
+  .hero,.hero h1,.hero h2,.hero p,.hero .lead,.hero .logo,.hero .logo-texto,header .logo,header .logo-texto{color:#FFF6EC!important}
+  .hero-veu{background:linear-gradient(90deg,${rgba(shade(p.main,.45),.90)} 0%,${rgba(shade(p.main,.35),.58)} 48%,${rgba(shade(p.main,.3),.14)} 100%),linear-gradient(0deg,${p.bg} 0%,transparent 28%)!important}
+  .btn-ouro{background:${p.accent}!important;color:${contrastOn(p.accent)}!important;border-color:${p.accent}!important}`:''}
+  h1,h2,h3,.logo,.brand,.marca{font-family:${font}!important}
+  ::selection{background:${p.accent};color:${contrastOn(p.accent)}}
+  `;
+}
+function snapshotProto(doc,pr){
+  const texts=[],links=[];
+  const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while(node=walker.nextNode()){
+    const t=node.nodeValue;
+    if(pr.names.some(n=>t.includes(n))||(pr.city&&t.includes(pr.city))||t.includes('99999-9999'))texts.push({node,original:t});
+  }
+  doc.querySelectorAll('a[href]').forEach(a=>{
+    const href=a.getAttribute('href')||'';
+    if(/wa\.me\/|tel:/.test(href))links.push({a,original:href});
+  });
+  return {url:protoLoadedUrl,title:doc.title,texts,links};
+}
+function applyProtoLive(){
+  const frame=$('#protoFrame'),pr=protoFor();
+  if(!frame||!pr)return;
+  let doc;
+  try{doc=frame.contentDocument}catch(e){doc=null}
+  if(!doc||!doc.head||!doc.body||doc.URL==='about:blank'){protoInjected=false;return}
+  try{
+    if(!protoSnapshot||protoSnapshot.url!==protoLoadedUrl)protoSnapshot=snapshotProto(doc,pr);
+    let style=doc.getElementById('kliq-live');
+    if(!style){style=doc.createElement('style');style.id='kliq-live';doc.head.appendChild(style)}
+    style.textContent=protoCss();
+    let fontLink=doc.getElementById('kliq-live-font');
+    if(!fontLink){fontLink=doc.createElement('link');fontLink.id='kliq-live-font';fontLink.rel='stylesheet';doc.head.appendChild(fontLink)}
+    const fontHref='https://fonts.googleapis.com/css2?family='+state.font.google+'&display=swap';
+    if(fontLink.href!==fontHref)fontLink.href=fontHref;
+    const name=$('#fName').value.trim(),city=$('#fCity').value.trim().split(/[–-]/)[0].trim();
+    const whatsDigits=$('#fWhats').value.replace(/\D/g,'');
+    const whatsFmt=whatsDigits.length>=10
+      ?'('+whatsDigits.slice(0,2)+') '+(whatsDigits.length>10?whatsDigits.slice(2,7)+'-'+whatsDigits.slice(7,11):whatsDigits.slice(2,6)+'-'+whatsDigits.slice(6,10))
+      :'';
+    for(const {node,original} of protoSnapshot.texts){
+      let t=original;
+      if(name)for(const n of pr.names)t=t.split(n).join(name);
+      if(city&&pr.city)t=t.split(pr.city).join(city);
+      if(whatsFmt)t=t.split('(11) 99999-9999').join(whatsFmt);
+      if(node.nodeValue!==t)node.nodeValue=t;
+    }
+    if(name||city){let title=protoSnapshot.title;if(name)for(const n of pr.names)title=title.split(n).join(name);if(city&&pr.city)title=title.split(pr.city).join(city);doc.title=title}
+    if(whatsDigits.length>=10){
+      const wa='55'+whatsDigits.replace(/^55/,'');
+      for(const {a,original} of protoSnapshot.links){
+        let href=original.replace(/wa\.me\/\d+/,'wa.me/'+wa).replace(/tel:\+?\d+/,'tel:+'+wa);
+        if(name&&pr.names.length)href=href.split(encodeURIComponent(pr.names[pr.names.length-1].split(' ')[0])).join(encodeURIComponent(name.split(' ')[0]));
+        a.setAttribute('href',href);
+      }
+    }
+    protoInjected=true;
+  }catch(e){protoInjected=false}
+  const sub=$('#protoBandSub');
+  if(sub)sub.textContent=protoInjected
+    ?'Suas cores ('+state.palette.label+'), fonte e dados já estão aplicados neste modelo'
+    :'Suas cores ('+state.palette.label+') e fonte ('+state.font.label+') entram na versão final';
+}
+
 function setPreviewView(view){
   const pr=protoFor();
   previewView=(view==='proto'&&pr)?'proto':'base';
@@ -168,7 +271,7 @@ function setPreviewView(view){
   if(label)label.textContent=previewView==='proto'?'✨ Modelo real do seu ramo':'👀 Sua base, do seu jeito';
   const note=$('#previewNote');
   if(note)note.textContent=previewView==='proto'
-    ?'Este é o modelo que a Kliq já fez pro seu ramo — role dentro da telinha pra ver tudo. Suas escolhas (cores, fonte, fotos) são aplicadas na versão final.'
+    ?'Este é o modelo que a Kliq já fez pro seu ramo — role dentro da telinha pra ver tudo. Suas cores, fonte e dados mudam nele ao vivo.'
     :'Prévia da sua base com suas cores, fonte e fotos. A versão final parte do modelo real do ramo e é ajustada com você.';
   if(previewView==='proto')updateProtoBand();
 }
@@ -178,12 +281,12 @@ function loadPrototype(){
   const open=$('#protoOpen');if(open)open.href=pr.url;
   const frame=$('#protoFrame');
   if(frame&&protoLoadedUrl!==pr.url){
-    protoLoadedUrl=pr.url;
+    protoLoadedUrl=pr.url;protoSnapshot=null;protoInjected=false;
     const token=++protoLoadToken;
     const loading=$('#protoLoading'),fallback=$('#protoFallback');
     if(loading)loading.hidden=false;
     if(fallback)fallback.hidden=true;
-    frame.onload=()=>{if(token!==protoLoadToken)return;if(loading)loading.hidden=true;};
+    frame.onload=()=>{if(token!==protoLoadToken)return;if(loading)loading.hidden=true;applyProtoLive();};
     frame.src=pr.url;
     setTimeout(()=>{if(token!==protoLoadToken)return;
       if(loading&&!loading.hidden){loading.hidden=true;if(fallback)fallback.hidden=false;}
@@ -238,7 +341,7 @@ function updatePreview(){
   $('#miniSections').innerHTML=SECTIONS.filter(s=>state.sections.has(s.id)).map(s=>`<span>${s.label}</span>`).join('');
   const p=state.palette, mini=$('#miniSite');
   mini.style.setProperty('--p-bg',p.bg);mini.style.setProperty('--p-main',p.main);
-  mini.style.setProperty('--p-accent',p.accent);mini.style.setProperty('--p-text',p.text);mini.style.setProperty('--p-font',state.font.family);updatePreviewImages();if(previewView==='proto')updateProtoBand();
+  mini.style.setProperty('--p-accent',p.accent);mini.style.setProperty('--p-text',p.text);mini.style.setProperty('--p-font',state.font.family);updatePreviewImages();if(previewView==='proto'){updateProtoBand();applyProtoLive();}
 }
 $$('#nicheOptions .opt').forEach(b=>b.onclick=()=>{
   state.niche=b.dataset.niche;
@@ -274,7 +377,7 @@ $$('#moodOptions .opt').forEach(b=>b.onclick=()=>{
 $$('#sectionOptions input').forEach(c=>c.onchange=()=>{
   c.checked?state.sections.add(c.value):state.sections.delete(c.value);updatePreview();
 });
-['fName','fCity'].forEach(id=>$('#'+id).addEventListener('input',()=>{updatePreview();if(id==='fName')renderFonts()}));
+['fName','fCity','fWhats'].forEach(id=>$('#'+id).addEventListener('input',()=>{updatePreview();if(id==='fName')renderFonts()}));
 
 function showStep(s){
   step=Math.min(TOTAL_STEPS,Math.max(1,s));

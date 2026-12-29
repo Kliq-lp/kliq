@@ -15,12 +15,18 @@ const MODELS=[
  {name:'Michelle Rodrigues',niche:'Estética facial · cliente',cat:'saude',url:'https://kliq-lp.github.io/michelle-rodrigues/',g:'linear-gradient(140deg,#2C6B52,#123527)',tag:'Protótipo personalizado'},
  {name:'Nanci Valentim',niche:'Direito de família · cliente',cat:'juridico',url:'https://kliq-lp.github.io/nanci-advogada/',g:'linear-gradient(140deg,#A8B8D8,#5A6FA3)',tag:'Formulário inteligente'},
 ];
-$('#modelGrid').innerHTML=MODELS.map(m=>`
- <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener">
-   <div class="thumb" style="background:${m.g}"><span class="browser"><i></i><i></i><i></i></span>
-     <small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></div>
+$('#modelGrid').innerHTML=MODELS.map(m=>{
+ const slug=m.url.replace('https://kliq-lp.github.io/','').replace(/\/$/,'');
+ return `
+ <a class="card" data-cat="${m.cat}" href="${m.url}" target="_blank" rel="noopener" aria-label="Abrir modelo ${m.name} ao vivo">
+   <div class="thumb" style="background:${m.g}">
+     <img src="modelo-${slug}.webp" alt="Prévia real do site ${m.name}" loading="lazy">
+     <span class="browser"><i></i><i></i><i></i></span>
+     <span class="thumb-label"><small>${m.niche.toUpperCase()}</small><h3>${m.name}</h3></span>
+     <span class="thumb-hover">Passa o mouse pra rolar · clica pra abrir ↗</span>
+   </div>
    <div class="card-body"><b>${m.tag}</b><span>Abrir ao vivo ↗</span></div>
- </a>`).join('');
+ </a>`}).join('');
 $$('.chip').forEach(c=>c.onclick=()=>{
   $$('.chip').forEach(x=>x.classList.toggle('active',x===c));
   const f=c.dataset.filter;
@@ -84,6 +90,8 @@ function niche(){return NICHES.find(n=>n.id===state.niche)}
 function updatePreview(){
   const n=niche(), name=$('#fName').value.trim(), city=$('#fCity').value.trim();
   $('#miniName').textContent=name||'Seu Negócio';
+  const mf=$('#miniFootName'); if(mf) mf.textContent=name||'Seu Negócio';
+  const pu=$('#pvUrl'); if(pu) pu.textContent=(name?name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,''):'seunegocio')+'.com.br';
   $('#miniNiche').textContent=(n?n.label:'Seu ramo').toUpperCase();
   $('#miniHeadline').textContent=n?n.headline:'Seu negócio, do seu jeito.';
   $('#miniSub').textContent=`Atendimento personalizado${city?' em '+city.split('–')[0].split('-')[0].trim():''}. Agende pelo WhatsApp em menos de 1 minuto.`;
@@ -730,3 +738,53 @@ $('#btnSendMail').onclick=()=>withZip(async({blob,fileName})=>{
   location.href='mailto:empresakliq@gmail.com?subject='+encodeURIComponent('Meu site montado — '+$('#fName').value.trim())+'&body='+encodeURIComponent(buildMessage()+'\n\n(Estou anexando o ZIP do site gerado no montador.)');
 });
 window.__kliqBuilder={state,buildClientZip,generateClientSite,imageList};
+
+
+/* ---------- header + menu mobile ---------- */
+const topBar=$('.top'), burgerBtn=$('#burgerBtn'), mobileMenu=$('#mobileMenu');
+const onScrollTop=()=>topBar.classList.toggle('scrolled',window.scrollY>24);
+window.addEventListener('scroll',onScrollTop,{passive:true}); onScrollTop();
+if(burgerBtn&&mobileMenu){
+  const setMenu=open=>{
+    mobileMenu.hidden=!open;
+    burgerBtn.classList.toggle('open',open);
+    burgerBtn.setAttribute('aria-expanded',open?'true':'false');
+    burgerBtn.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');
+    document.body.classList.toggle('menu-open',open);
+  };
+  burgerBtn.onclick=()=>setMenu(mobileMenu.hidden);
+  $$('#mobileMenu a').forEach(a=>a.onclick=()=>setMenu(false));
+}
+
+/* ---------- prévia: celular / PC / tela toda ---------- */
+const previewStage=$('#previewStage');
+function setPreviewMode(mode){
+  if(!previewStage) return;
+  previewStage.classList.toggle('mode-phone',mode==='phone');
+  previewStage.classList.toggle('mode-pc',mode==='pc');
+  document.querySelector('.builder')?.classList.toggle('builder-pc',mode==='pc');
+  $('#pvPhone').classList.toggle('active',mode==='phone');
+  $('#pvPc').classList.toggle('active',mode==='pc');
+}
+if(previewStage){
+  $('#pvPhone').onclick=()=>setPreviewMode('phone');
+  $('#pvPc').onclick=()=>setPreviewMode('pc');
+  const exitFull=()=>{
+    previewStage.classList.remove('is-full');
+    document.body.classList.remove('preview-full-open');
+    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  };
+  $('#pvFull').onclick=async()=>{
+    previewStage.classList.add('is-full');
+    document.body.classList.add('preview-full-open');
+    try{ await previewStage.requestFullscreen(); }catch(e){ /* fallback: overlay tela toda */ }
+  };
+  $('#pvClose').onclick=exitFull;
+  document.addEventListener('fullscreenchange',()=>{
+    if(!document.fullscreenElement){
+      previewStage.classList.remove('is-full');
+      document.body.classList.remove('preview-full-open');
+    }
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') exitFull(); });
+}

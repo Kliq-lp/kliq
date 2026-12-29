@@ -13,14 +13,23 @@
 <body>
 <div class="grain" aria-hidden="true"></div>
 <header class="top" id="topo">
-  <a class="logo" href="#topo" aria-label="Kliq">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 4v16M4 22h16M9 9l11 11" stroke="#F26B2A" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M30 26 L56 45 L43 48 L50 61 L41 64 L34 51 L25 59 Z" fill="#FFF6EC"/></svg>
-    <span>kliq</span>
+  <a class="logo" href="#topo" aria-label="Kliq — início">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M21 3v17M3 21h17M8.5 8.5 20 20" stroke="#F26B2A" stroke-width="8.5" stroke-linecap="round" fill="none"/><path d="M31 25 L57 45 L43.5 48.5 L50.5 61.5 L41 65 L34 51.5 L24.5 60 Z" fill="#FFF6EC"/></svg>
+    <span>kliq<i>.</i></span>
   </a>
-  <nav>
-    <a href="#modelos">Modelos</a><a href="#como">Como funciona</a><a href="#precos">Preços</a><a href="#faq">FAQ</a>
+  <nav class="top-nav" aria-label="Navegação principal">
+    <a href="#modelos">Modelos</a><a href="#como">Como funciona</a><a href="#montador">Montador</a><a href="#precos">Preços</a><a href="#faq">FAQ</a>
   </nav>
-  <a class="btn btn-small" href="#montador">Montar meu site</a>
+  <div class="top-actions">
+    <a class="top-insta" href="https://instagram.com/kliq.lp" target="_blank" rel="noopener" aria-label="Instagram @kliq.lp">@kliq.lp</a>
+    <a class="btn btn-small" href="#montador">Montar meu site →</a>
+    <button class="burger" id="burgerBtn" type="button" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <a href="#modelos">Modelos ao vivo</a><a href="#como">Como funciona</a><a href="#montador">Montador de site</a><a href="#precos">Preços</a><a href="#faq">Perguntas frequentes</a>
+    <a class="btn" href="#montador">Montar meu site →</a>
+    <small>Instagram <a href="https://instagram.com/kliq.lp" target="_blank" rel="noopener">@kliq.lp</a> · Campinas e todo o Brasil</small>
+  </div>
 </header>
 
 <main>
@@ -170,22 +179,38 @@
 
       <!-- PRÉVIA AO VIVO -->
       <div class="preview-wrap">
-        <p class="preview-label">👀 Prévia ao vivo do seu site</p>
-        <div class="phone">
-          <div class="phone-notch"></div>
-          <div class="mini" id="miniSite">
-            <div class="mini-nav"><span class="mini-brand"><img id="miniLogo" alt="" hidden><strong id="miniName">Seu Negócio</strong></span><span class="mini-burger">☰</span></div>
-            <p class="mini-eyebrow" id="miniNiche">CLÍNICA ESTÉTICA</p>
-            <h4 id="miniHeadline">Beleza e cuidado em cada detalhe.</h4>
-            <p class="mini-sub" id="miniSub">Atendimento personalizado em Campinas. Agende pelo WhatsApp em menos de 1 minuto.</p>
-            <span class="mini-cta">Agendar pelo WhatsApp</span>
-            <img id="miniHero" class="mini-hero" alt="" hidden>
-            <div class="mini-gallery" id="miniGallery"></div>
-            <div class="mini-cards" id="miniCards"></div>
-            <div class="mini-sections" id="miniSections"></div>
+        <div class="preview-head">
+          <p class="preview-label">👀 Prévia ao vivo do seu site</p>
+          <div class="preview-tools" role="group" aria-label="Modo de prévia">
+            <button type="button" class="pv-btn active" id="pvPhone">📱 Celular</button>
+            <button type="button" class="pv-btn" id="pvPc">🖥️ PC</button>
+            <button type="button" class="pv-btn pv-full" id="pvFull">⛶ Tela toda</button>
           </div>
         </div>
-        <p class="preview-note">Prévia ao vivo — o ZIP gerado vem completo, com suas fotos, HTML, CSS e JS.</p>
+        <div class="preview-stage mode-phone" id="previewStage">
+          <button type="button" class="pv-close" id="pvClose" aria-label="Fechar tela toda">✕ Fechar</button>
+          <div class="device-frame">
+            <div class="browser-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="url-pill" id="pvUrl">seunegocio.com.br</span><span class="browser-ico">↻</span></div>
+            <div class="phone-notch"></div>
+            <div class="mini" id="miniSite">
+              <div class="mini-nav"><span class="mini-brand"><img id="miniLogo" alt="" hidden><strong id="miniName">Seu Negócio</strong></span><span class="mini-links"><span>Início</span><span>Serviços</span><span>Sobre</span><span>Contato</span></span><span class="mini-burger">☰</span></div>
+              <div class="mini-hero-grid">
+                <div class="mini-hero-copy">
+                  <p class="mini-eyebrow" id="miniNiche">CLÍNICA ESTÉTICA</p>
+                  <h4 id="miniHeadline">Beleza e cuidado em cada detalhe.</h4>
+                  <p class="mini-sub" id="miniSub">Atendimento personalizado em Campinas. Agende pelo WhatsApp em menos de 1 minuto.</p>
+                  <span class="mini-cta">Agendar pelo WhatsApp</span>
+                </div>
+                <img id="miniHero" class="mini-hero" alt="" hidden>
+              </div>
+              <div class="mini-gallery" id="miniGallery"></div>
+              <div class="mini-cards" id="miniCards"></div>
+              <div class="mini-sections" id="miniSections"></div>
+              <div class="mini-foot"><strong id="miniFootName">Seu Negócio</strong><span>Feito com a Kliq · Agende pelo WhatsApp</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="preview-note">Prévia ao vivo no celular ou no PC — o ZIP gerado vem completo, com suas fotos, HTML, CSS e JS.</p>
       </div>
     </div>
   </div>
@@ -240,11 +265,47 @@
 </section>
 </main>
 
-<footer>
-  <a class="logo" href="#topo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 4v16M4 22h16M9 9l11 11" stroke="#F26B2A" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M30 26 L56 45 L43 48 L50 61 L41 64 L34 51 L25 59 Z" fill="#FFF6EC"/></svg><span>kliq</span></a>
-  <p>Sites que transformam visitas em agendamentos.<br>Campinas e todo o Brasil.</p>
-  <p><a href="https://instagram.com/kliq.lp" target="_blank" rel="noopener">Instagram @kliq.lp</a> · <a href="mailto:empresakliq@gmail.com">empresakliq@gmail.com</a></p>
-  <small>© 2026 Kliq. Feito com capricho.</small>
+<footer class="site-footer">
+  <div class="footer-glow" aria-hidden="true"></div>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="logo logo-big" href="#topo" aria-label="Kliq — voltar ao topo">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M21 3v17M3 21h17M8.5 8.5 20 20" stroke="#F26B2A" stroke-width="8.5" stroke-linecap="round" fill="none"/><path d="M31 25 L57 45 L43.5 48.5 L50.5 61.5 L41 65 L34 51.5 L24.5 60 Z" fill="#FFF6EC"/></svg>
+        <span>kliq<i>.</i></span>
+      </a>
+      <p>Sites que transformam visitas em agendamentos. Design premium, rápido no celular e com botão direto pro seu WhatsApp.</p>
+      <a class="btn" href="#montador">Montar meu site →</a>
+    </div>
+    <nav class="footer-col" aria-label="Modelos">
+      <h3>Modelos ao vivo</h3>
+      <a href="https://kliq-lp.github.io/estetica/" target="_blank" rel="noopener">Clínica estética</a>
+      <a href="https://kliq-lp.github.io/advogado/" target="_blank" rel="noopener">Advocacia</a>
+      <a href="https://kliq-lp.github.io/fotografo/" target="_blank" rel="noopener">Fotografia</a>
+      <a href="https://kliq-lp.github.io/petshop/" target="_blank" rel="noopener">Pet shop</a>
+      <a href="https://kliq-lp.github.io/barbearia/" target="_blank" rel="noopener">Barbearia</a>
+      <a href="#modelos">Ver todos os modelos</a>
+    </nav>
+    <nav class="footer-col" aria-label="Empresa">
+      <h3>A Kliq</h3>
+      <a href="#como">Como funciona</a>
+      <a href="#montador">Montador de site</a>
+      <a href="#precos">Preços — R$ 500 / R$ 550</a>
+      <a href="#faq">Perguntas frequentes</a>
+      <a href="https://kliq-lp.github.io/modelos/" target="_blank" rel="noopener">Página de modelos</a>
+    </nav>
+    <div class="footer-col">
+      <h3>Fale com a gente</h3>
+      <a href="https://wa.me/5519989552362?text=Ol%C3%A1!%20Quero%20um%20site%20pra%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">WhatsApp · (19) 98955-2362</a>
+      <a href="https://instagram.com/kliq.lp" target="_blank" rel="noopener">Instagram · @kliq.lp</a>
+      <a href="mailto:empresakliq@gmail.com">empresakliq@gmail.com</a>
+      <p class="footer-place">📍 Campinas – SP<br>Atendemos todo o Brasil</p>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <small>© 2026 Kliq. Todos os direitos reservados.</small>
+    <small>Feito com capricho pela Kliq 🧡 <a href="#topo">Voltar ao topo ↑</a></small>
+  </div>
+  <p class="footer-word" aria-hidden="true">kliq</p>
 </footer>
 
 <a class="wa-float" href="https://wa.me/5519989552362?text=Ol%C3%A1!%20Quero%20um%20site%20pra%20meu%20neg%C3%B3cio." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
